@@ -1,3 +1,13 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-urlpatterns = []
+from . import views_rounds as v
+
+urlpatterns = [
+    path("levels/<int:level_number>/rounds", v.LevelRoundsView.as_view()),
+    path("rounds/<uuid:round_id>", v.RoundView.as_view()),
+    path("rounds/<uuid:round_id>/step", v.StepView.as_view()),
+    path("rounds/<uuid:round_id>/my-answers/submit", v.SubmitAnswersView.as_view()),
+    path("rounds/<uuid:round_id>/my-answers/<str:question_id>", v.MyAnswerView.as_view()),
+    path("rounds/<uuid:round_id>/my-guesses/submit", v.SubmitGuessesView.as_view()),
+    path("rounds/<uuid:round_id>/my-guesses/<str:question_id>", v.MyGuessView.as_view()),
+]
