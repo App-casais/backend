@@ -112,3 +112,9 @@ class MeView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT, tags=["auth"])
     def get(self, request):
         return Response(_user_data(_actor(request)))
+
+    @extend_schema(responses={202: None}, tags=["auth"])
+    def delete(self, request):
+        from .services_privacy import delete_account
+        delete_account(_actor(request))
+        return Response(status=202)
