@@ -169,7 +169,7 @@ def _winner_user_id(round_obj):
 def _conclude(round_obj, choice):
     stamp = now()
     choice.chosen_at = stamp
-    choice.save(update_fields=["chosen_at", "updated_at"])
+    choice.save(update_fields=["chosen_at", "confirmed_by", "updated_at"])
     round_obj.state = State.CONCLUIDO
     round_obj.closed_at = stamp
     round_obj.save(update_fields=["state", "closed_at", "updated_at"])
