@@ -1,0 +1,218 @@
+import re
+import uuid
+
+from django.db import transaction
+from drf_spectacular.utils import OpenApiTypes, extend_schema
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .errors import AppError
+from .helpers import couple_for, data, level_is_playable, now, role_in, track_is_playable, user_only
+from .models import CoupleReward, Level, RewardSuggestion, Round, Track, TrackEnrollment
+
+TAGS = ["tracks"]
+Status = TrackEnrollment.Status
+TITLE_MAX = 120  # limite do modelo (contrato falava em 140)
+
+
+def _not_found():
+    return AppError("not_found", "Resource not found.", 404)
+
+
+def couple_has_accepted_reward(couple_id):
+    return CoupleReward.objects.filter(couple_id=couple_id, status=CoupleReward.Status.ACCEPTED).exists()
+
+
+def _enrollment_data(e):
+    return {"track_id": e.track_id, "status": e.status, "accepted_by": [str(u) for u in e.accepted_by_user_ids], "proposed_by": str(e.proposed_by_id)}
+
+
+def _locked_enrollments(couple):
+    """Trava a linha do casal e devolve (pendente, ativa) dentro da transação."""
+    type(couple).objects.select_for_update().get(pk=couple.pk)
+    rows = TrackEnrollment.objects.filter(couple=couple, status__in=[Status.PENDING, Status.ACTIVE])
+    return rows.filter(status=Status.PENDING).first(), rows.filter(status=Status.ACTIVE).first()
+
+
+class TrackListView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def get(self, request):
+        user_only(request)
+        return Response([{"id": t.id, "name": t.name, "profile": t.profile, "levels_total": 10, "playable": track_is_playable(t.id)}
+                         for t in Track.objects.order_by("id")])
+
+
+class EnrollmentView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def get(self, request):
+        couple = couple_for(user_only(request))
+        rows = TrackEnrollment.objects.filter(couple=couple)
+        pending = rows.filter(status=Status.PENDING).first()
+        active = rows.filter(status=Status.ACTIVE).first()
+        current = pending or active or rows.filter(status=Status.COMPLETED).order_by("-updated_at").first()
+        if not current:
+            raise _not_found()
+        body = _enrollment_data(current)
+        if pending and active:
+            body["active_track_id"] = active.track_id
+        return Response(body)
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT}, tags=TAGS)
+    def post(self, request):
+        user = user_only(request)
+        couple = couple_for(user)
+        track_id = data(request).get("track_id")
+        track = Track.objects.filter(pk=track_id).first() if isinstance(track_id, int) and not isinstance(track_id, bool) else None
+        if not track:
+            raise AppError("validation_error", "Unknown track.", 400)
+        with transaction.atomic():
+            pending, active = _locked_enrollments(couple)
+            if not track_is_playable(track.id) or (active and active.track_id == track.id):
+                raise AppError("conflict", "Track cannot be chosen.", 409)
+            if pending:
+                pending.status, pending.archived_at = Status.ARCHIVED, now()
+                pending.save(update_fields=["status", "archived_at", "updated_at"])
+            enrollment = TrackEnrollment.objects.create(couple=couple, track=track, status=Status.PENDING, proposed_by=user, accepted_by_user_ids=[str(user.id)])
+        return Response({"enrollment": _enrollment_data(enrollment)}, status=201)
+
+
+class EnrollmentAcceptView(APIView):
+    @extend_schema(request=None, responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def post(self, request):
+        user = user_only(request)
+        couple = couple_for(user)
+        with transaction.atomic():
+            pending, active = _locked_enrollments(couple)
+            if not pending:
+                raise _not_found()
+            if pending.proposed_by_id == user.id:
+                raise AppError("forbidden", "Only the partner can accept.", 403)
+            if active:
+                active.status, active.archived_at = Status.ARCHIVED, now()
+                active.save(update_fields=["status", "archived_at", "updated_at"])
+            pending.status = Status.ACTIVE
+            pending.accepted_by_user_ids = sorted({*map(str, pending.accepted_by_user_ids), str(user.id)})
+            pending.save(update_fields=["status", "accepted_by_user_ids", "updated_at"])
+        return Response({"enrollment": _enrollment_data(pending)})
+
+
+class EnrollmentDeclineView(APIView):
+    @extend_schema(request=None, responses={204: None}, tags=TAGS)
+    def post(self, request):
+        couple = couple_for(user_only(request))
+        with transaction.atomic():
+            pending, _ = _locked_enrollments(couple)
+            if not pending:
+                raise _not_found()
+            pending.status, pending.archived_at = Status.ARCHIVED, now()
+            pending.save(update_fields=["status", "archived_at", "updated_at"])
+        return Response(status=204)
+
+
+class LevelListView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def get(self, request):
+        user = user_only(request)
+        couple = couple_for(user)
+        rows = TrackEnrollment.objects.filter(couple=couple)
+        enrollment = rows.filter(status=Status.ACTIVE).first() or rows.filter(status=Status.COMPLETED).order_by("-updated_at").first()
+        if not enrollment:
+            raise _not_found()
+        completed = enrollment.status == Status.COMPLETED
+        rounds = {r.level_number: r for r in Round.objects.filter(enrollment=enrollment).select_related("result")}
+        body, prev_done = [], True
+        for level in Level.objects.filter(track=enrollment.track).order_by("number"):
+            rnd = rounds.get(level.number)
+            item = {"number": level.number, "theme": level.theme}
+            if rnd and rnd.state == Round.State.CONCLUIDO or completed:
+                item["status"] = "DONE"
+            elif rnd:
+                item["status"] = "IN_PROGRESS"
+            else:
+                item["status"] = "AVAILABLE" if prev_done and level_is_playable(enrollment.track_id, level.number) else "LOCKED"
+            if rnd:
+                item["round_id"] = str(rnd.id)
+                result = getattr(rnd, "result", None)
+                if item["status"] == "DONE" and result:
+                    mine_j1 = role_in(rnd, user) == "J1"
+                    item["my_score"] = result.score_j1 if mine_j1 else result.score_j2
+                    item["partner_score"] = result.score_j2 if mine_j1 else result.score_j1
+            prev_done = item["status"] == "DONE"
+            body.append(item)
+        return Response(body)
+
+
+def _reward_data(r):
+    return {"id": str(r.id), "title": r.title, "status": r.status, "proposed_by": str(r.proposed_by_id), "accepted_by": [str(u) for u in r.accepted_by_user_ids]}
+
+
+def _reward_for(couple, reward_id):
+    try:
+        uuid.UUID(str(reward_id))
+    except ValueError:
+        raise _not_found()
+    reward = CoupleReward.objects.filter(pk=reward_id, couple=couple).exclude(status=CoupleReward.Status.REMOVED).first()
+    if not reward:
+        raise _not_found()
+    return reward
+
+
+class SuggestionListView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def get(self, request):
+        user_only(request)
+        return Response([{"id": str(s.id), "title": s.title} for s in RewardSuggestion.objects.order_by("title")])
+
+
+class RewardListView(APIView):
+    @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def get(self, request):
+        couple = couple_for(user_only(request))
+        rewards = CoupleReward.objects.filter(couple=couple).exclude(status=CoupleReward.Status.REMOVED).order_by("created_at")
+        return Response([_reward_data(r) for r in rewards])
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT}, tags=TAGS)
+    def post(self, request):
+        user = user_only(request)
+        couple = couple_for(user)
+        body = data(request)
+        if body.get("suggestion_id") is not None:
+            try:
+                suggestion = RewardSuggestion.objects.filter(pk=uuid.UUID(str(body["suggestion_id"]))).first()
+            except ValueError:
+                suggestion = None
+            if not suggestion:
+                raise _not_found()
+            title = suggestion.title
+        else:
+            title = body.get("title")
+            if not isinstance(title, str) or not (1 <= len(title.strip()) <= TITLE_MAX) or re.search(r"[<>]", title):
+                raise AppError("validation_error", "Invalid title.", 400)
+            title = title.strip()
+        reward = CoupleReward.objects.create(couple=couple, title=title, proposed_by=user, accepted_by_user_ids=[str(user.id)])
+        return Response(_reward_data(reward), status=201)
+
+
+class RewardAcceptView(APIView):
+    @extend_schema(request=None, responses=OpenApiTypes.OBJECT, tags=TAGS)
+    def post(self, request, reward_id):
+        user = user_only(request)
+        couple = couple_for(user)
+        with transaction.atomic():
+            reward = _reward_for(couple, reward_id)
+            reward = CoupleReward.objects.select_for_update().get(pk=reward.pk)
+            if reward.status != CoupleReward.Status.PROPOSED or reward.proposed_by_id == user.id:
+                raise AppError("conflict", "Reward cannot be accepted.", 409)
+            reward.status = CoupleReward.Status.ACCEPTED
+            reward.accepted_by_user_ids = sorted({*map(str, reward.accepted_by_user_ids), str(user.id)})
+            reward.save(update_fields=["status", "accepted_by_user_ids", "updated_at"])
+        return Response({"reward": _reward_data(reward)})
+
+
+class RewardDetailView(APIView):
+    @extend_schema(responses={204: None}, tags=TAGS)
+    def delete(self, request, reward_id):
+        reward = _reward_for(couple_for(user_only(request)), reward_id)
+        reward.status = CoupleReward.Status.REMOVED
+        reward.save(update_fields=["status", "updated_at"])
+        return Response(status=204)
