@@ -1,3 +1,8 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-urlpatterns = []
+from .views_progression import HistoryView, ReportView
+
+urlpatterns = [
+    path("couples/me/history", HistoryView.as_view()),
+    path("couples/me/tracks/<int:track_id>/report", ReportView.as_view()),
+]
