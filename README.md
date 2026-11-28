@@ -1,6 +1,33 @@
-# App para Casais — Backend
+# App Casais — Backend (Django)
 
-Backend do aplicativo para casais, planejado com Python 3.12, FastAPI, SQLAlchemy assíncrono, Alembic e PostgreSQL 16.
+Django 4.2 + Django REST Framework + drf-spectacular (Swagger).
+
+## Setup
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed        # idempotente
+python manage.py runserver
+```
+
+## Endpoints
+- `GET /api/v1/health/` — health check
+- `GET|POST /api/v1/pings/` — API de teste inicial
+- `/api/docs/` — Swagger UI · `/api/schema/` — OpenAPI
+
+## Testes
+```bash
+python manage.py test
+```
+
+## Configuração (env)
+`DJANGO_SECRET_KEY`, `DJANGO_DEBUG` (1/0), `DJANGO_ALLOWED_HOSTS`, `DATABASE_URL` (padrão: SQLite local; Postgres via `postgres://...` com `psycopg`).
+
+## Estrutura
+`config/` projeto · `apps/core/` modelos base, seeds (`seeds.py`, comando `seed`), API e testes em `tests/`.
+
+> Nota: as propostas OpenSpec citam FastAPI/SQLAlchemy/Alembic; esta base usa Django por decisão posterior.
 
 ## Planejamento com OpenSpec
 
