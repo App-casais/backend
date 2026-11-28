@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: Implementar a jornada assíncrona de respostas e palpites sem expor
+  gabaritos antes da revelação.

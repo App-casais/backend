@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: Liberar comparação apenas depois da rodada completa, preservando
+  privacidade, consentimento e resultado imutável.

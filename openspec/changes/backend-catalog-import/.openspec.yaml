@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: Permitir que admins mantenham o catálogo validado no banco, sem embutir
+  perguntas na aplicação.

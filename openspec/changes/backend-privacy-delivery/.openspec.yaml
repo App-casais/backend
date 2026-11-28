@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: Preparar o backend para produção com push discreto, direitos de dados,
+  endurecimento e contrato sincronizado.

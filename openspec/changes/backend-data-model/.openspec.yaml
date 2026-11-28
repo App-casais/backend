@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-28
+goal: Persistir as entidades de conta, casal, catálogo, jogo, privacidade,
+  resultado e auditoria com restrições consistentes.
