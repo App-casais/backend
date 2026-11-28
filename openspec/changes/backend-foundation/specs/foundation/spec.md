@@ -16,7 +16,7 @@ O backend SHALL cumprir os critérios da fase `backend/fase-01-fundacao.md` sem 
 - **THEN** a API responderá com o código e formato de erro definidos no contrato compartilhado, sem revelar conteúdo privado
 
 ### Requirement: Critérios de aceite específicos
-A capacidade SHALL atender estes resultados de fase: A aplicação inicia com configuração validada; /health responde 200 e /ready reflete disponibilidade do banco; erros seguem docs/01_contrato_api.md; logs removem campos sensíveis; migração vazia aplica; CI cobre lint, tipos e testes.
+A capacidade SHALL atender estes resultados de fase: A aplicação inicia com configuração validada; /health responde 200 e /ready reflete disponibilidade do banco; erros seguem docs/01_contrato_api.md; logs removem campos sensíveis; migration inicial aplica; CI cobre `manage.py test`, `spectacular --validate` e checagens do Django.
 
 #### Scenario: Verificação dos resultados
 - **WHEN** os testes e verificações da fase forem executados

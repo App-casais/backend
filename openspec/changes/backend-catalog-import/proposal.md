@@ -19,4 +19,6 @@ Nenhuma.
 
 ## Impact
 
-API /admin/catalog/import, tabelas questions/question_versions/catalog_imports e JSONB. A implementação acontece neste repositório; os requisitos de origem estão em `backend/fase-05-catalogo-importacao-json.md`.
+API /admin/catalog/import, tabelas questions/question_versions/catalog_imports e JSONB. A implementação acontece neste repositório (Django 4.2 + DRF + drf-spectacular + PostgreSQL 16); os requisitos de origem estão em `backend/fase-05-catalogo-importacao-json.md`.
+
+Contrato de API: [`docs/01_contrato_api.md`](https://github.com/App-casais/project-overview/blob/main/docs/01_contrato_api.md) (repo project-overview); a API é documentada em Swagger (`/api/docs/`) via drf-spectacular.

@@ -19,4 +19,6 @@ Nenhuma.
 
 ## Impact
 
-FCM, account/devices/metrics APIs, CLI, CI, docs/openapi.json e pipeline Docker. A implementação acontece neste repositório; os requisitos de origem estão em `backend/fase-10-notificacoes-privacidade-e-entrega.md`.
+FCM, account/devices/metrics APIs, CLI, CI, docs/openapi.json e pipeline Docker. A implementação acontece neste repositório (Django 4.2 + DRF + drf-spectacular + PostgreSQL 16); os requisitos de origem estão em `backend/fase-10-notificacoes-privacidade-e-entrega.md`.
+
+Contrato de API: [`docs/01_contrato_api.md`](https://github.com/App-casais/project-overview/blob/main/docs/01_contrato_api.md) (repo project-overview); a API é documentada em Swagger (`/api/docs/`) via drf-spectacular.

@@ -16,7 +16,7 @@ O backend SHALL cumprir os critérios da fase `backend/fase-02-modelo-de-dados.m
 - **THEN** a API responderá com o código e formato de erro definidos no contrato compartilhado, sem revelar conteúdo privado
 
 ### Requirement: Critérios de aceite específicos
-A capacidade SHALL atender estes resultados de fase: Upgrade e downgrade são reversíveis; usuário não pode pertencer a dois casais ativos; perguntas ativas não compartilham posição; payload JSONB persiste estruturado; catálogo não contém perguntas semeadas.
+A capacidade SHALL atender estes resultados de fase: Migrate e rollback de migration Django são reversíveis; usuário não pode pertencer a dois casais ativos; perguntas ativas não compartilham posição; payload JSONB persiste estruturado; catálogo não contém perguntas semeadas.
 
 #### Scenario: Verificação dos resultados
 - **WHEN** os testes e verificações da fase forem executados

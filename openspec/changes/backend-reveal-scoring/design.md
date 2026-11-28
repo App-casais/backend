@@ -1,6 +1,6 @@
 ## Context
 
-Esta proposta converte a fase planejada `backend/fase-08-revelacao-e-pontuacao.md` em uma unidade OpenSpec implementável. Os requisitos detalhados de produto, rotas, arquivos, testes e fora de escopo continuam na fase de origem; o código vive no repositório backend separado.
+Esta proposta converte a fase planejada `backend/fase-08-revelacao-e-pontuacao.md` em uma unidade OpenSpec implementável. Os requisitos detalhados de produto, rotas, arquivos, testes e fora de escopo continuam na fase de origem; o código vive neste repositório (backend). As fases de origem e `docs/` ficam no repositório [project-overview](https://github.com/App-casais/project-overview).
 
 ## Goals / Non-Goals
 
@@ -11,7 +11,9 @@ Esta proposta converte a fase planejada `backend/fase-08-revelacao-e-pontuacao.m
 ## Decisions
 
 - Usar a fase de origem como referência detalhada e este OpenSpec como unidade de planejamento/validação.
-- Preservar stack e regras compartilhadas; qualquer divergência de contrato deve ser registrada e corrigida conforme o fluxo documentado.
+- Stack: Django 4.2 + Django REST Framework + drf-spectacular (Swagger em `/api/docs/`) + PostgreSQL 16 (docker-compose) + Django ORM/migrations + testes `manage.py test`; Argon2/JWT (PyJWT) e cifra de comentários (`cryptography`). Decisão do usuário: Django (substitui a stack assíncrona inicialmente planejada nas fases de origem).
+- Código simples: APIView DRF em `apps/core/views_*.py`, regras em `apps/core/services_*.py`, rotas em `apps/core/urls_*.py`.
+- Preservar regras compartilhadas; qualquer divergência de contrato deve ser registrada e corrigida conforme o fluxo documentado.
 - Respeitar pré-requisitos: Fases 1 a 7 concluídas.
 
 ## Risks / Trade-offs
@@ -21,7 +23,7 @@ Esta proposta converte a fase planejada `backend/fase-08-revelacao-e-pontuacao.m
 
 ## Migration Plan
 
-Aplicar migrações conforme a fase. Fazer rollback por downgrade reversível onde previsto. Nenhuma implantação real está incluída nesta proposta.
+Aplicar migrations Django (`python manage.py migrate`). Fazer rollback com `python manage.py migrate core <migration anterior>` onde a migration for reversível. Nenhuma implantação real está incluída nesta proposta.
 
 ## Open Questions
 

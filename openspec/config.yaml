@@ -2,10 +2,10 @@ schema: spec-driven
 
 context: |
   Repositório de implementação do backend do App para Casais.
-  Backend planejado: Python 3.12, FastAPI, SQLAlchemy 2 async, asyncpg, Alembic, PostgreSQL 16, Pydantic v2.
+  Backend: Python 3, Django 4.2, Django REST Framework, drf-spectacular (Swagger em /api/docs/), PostgreSQL 16 (docker-compose), Django ORM/migrations, testes com `manage.py test`, Argon2 + JWT (PyJWT) e cifra de comentários (cryptography). Views em apps/core/views_<fase>.py, rotas em apps/core/urls_<fase>.py, regras em apps/core/services_<fase>.py.
   Produto: jogo privado, assíncrono e progressivo para duas pessoas adultas já vinculadas como casal; 3 trilhas, 10 níveis por trilha, 7 perguntas por nível.
   Segurança: o servidor controla visibilidade; admin não acessa dados íntimos; conteúdo íntimo não entra em logs, push, analytics ou mensagens de erro; comentários privados por padrão; resultados imutáveis.
-  Regras de produto e contrato: docs/00_contexto_compartilhado.md, docs/01_contrato_api.md, project-overview.md e backend/fase-*.md. Cada proposta de backend deve respeitar sua fase e pré-requisitos.
+  Regras de produto e contrato (repositório https://github.com/App-casais/project-overview): docs/00_contexto_compartilhado.md, docs/01_contrato_api.md, project-overview.md e backend/fase-*.md. Cada proposta de backend deve respeitar sua fase e pré-requisitos.
   Catálogo é armazenado no banco e importado por JSON validado; não versionar perguntas nem segredos no repositório.
 
 rules:
@@ -18,4 +18,4 @@ rules:
     - Preserve regras de privacidade e os contratos existentes nos documentos do projeto.
   tasks:
     - Use checkboxes numerados no formato exigido pelo OpenSpec.
-    - Inclua migrações e testes indicados na fase de origem quando aplicável.
+    - Inclua migrations Django e testes (`manage.py test`, Django TestCase) indicados na fase de origem quando aplicável.

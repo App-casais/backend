@@ -19,4 +19,6 @@ Nenhuma.
 
 ## Impact
 
-API /rounds/{id}/reveal e alterações de answers/reflections/round_results. A implementação acontece neste repositório; os requisitos de origem estão em `backend/fase-08-revelacao-e-pontuacao.md`.
+API /rounds/{id}/reveal e alterações de answers/reflections/round_results. A implementação acontece neste repositório (Django 4.2 + DRF + drf-spectacular + PostgreSQL 16); os requisitos de origem estão em `backend/fase-08-revelacao-e-pontuacao.md`.
+
+Contrato de API: [`docs/01_contrato_api.md`](https://github.com/App-casais/project-overview/blob/main/docs/01_contrato_api.md) (repo project-overview); a API é documentada em Swagger (`/api/docs/`) via drf-spectacular.

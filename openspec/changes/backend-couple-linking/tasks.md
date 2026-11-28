@@ -1,14 +1,20 @@
 ## 1. Planejamento e contratos
 
-- [ ] 1.1 Confirmar os pré-requisitos (Fases 1 a 3 concluídas.) no repositório backend.
-- [ ] 1.2 Conferir a fase de origem e o contrato de API; registrar divergências necessárias.
+- [ ] 1.1 Confirmar os pré-requisitos (Fases 1 a 3 concluídas.) no repositório backend (`python manage.py migrate` e `python manage.py test` verdes).
+- [ ] 1.2 Conferir [`backend/fase-04-vinculo-do-casal.md`](https://github.com/App-casais/project-overview/blob/main/backend/fase-04-vinculo-do-casal.md) e [`docs/01_contrato_api.md`](https://github.com/App-casais/project-overview/blob/main/docs/01_contrato_api.md); alinhar com o app mobile (`lib/core/models/models.dart`, `lib/core/network/api.dart`) e registrar divergências na seção da fase.
 
 ## 2. Implementação
 
-- [ ] 2.1 Implementar: Convites de uso único com hash e expiração; aceitar convite; consultar casal atual; desvincular; controle de acesso e auditoria sem conteúdo do convite..
-- [ ] 2.2 Atualizar documentação e README do backend conforme a fase.
+- [ ] 2.1 Implementar criação de convite de uso único (código aleatório, apenas o hash persistido, expiração) em `apps/core/views_couple.py`.
+- [ ] 2.2 Implementar aceitar convite criando casal com exatamente dois membros em `transaction.atomic` com `select_for_update` no convite.
+- [ ] 2.3 Recusar convite expirado, usado ou inválido e conta já vinculada, sem revelar detalhes.
+- [ ] 2.4 Implementar `GET /couples/me` (somente membros; 404 para quem não é do casal) e desvincular bloqueando acesso compartilhado.
+- [ ] 2.5 Registrar auditoria (`audit_log`) sem conteúdo do convite; regras em `apps/core/services_couple.py`, rotas em `apps/core/urls_couple.py`.
+- [ ] 2.6 Anotar cada view com `@extend_schema(tags=[...])`; `python manage.py spectacular --validate --fail-on-warn` deve passar.
+- [ ] 2.7 Atualizar documentação e README do backend conforme a fase.
 
 ## 3. Verificação
 
-- [ ] 3.1 Adicionar e executar os testes obrigatórios e critérios de aceite de `backend/fase-04-vinculo-do-casal.md`.
-- [ ] 3.2 Verificar privacidade, permissões e migrações aplicáveis; corrigir falhas antes de concluir.
+- [ ] 3.1 Testes Django (`apps/core/tests/test_couple.py`): convite expirado/usado/inválido, aceite válido cria casal de dois membros, conta vinculada não aceita novo vínculo, acesso restrito a membros, desvincular.
+- [ ] 3.2 Executar `python manage.py test` (suíte inteira) e os critérios de aceite de [`backend/fase-04-vinculo-do-casal.md`](https://github.com/App-casais/project-overview/blob/main/backend/fase-04-vinculo-do-casal.md).
+- [ ] 3.3 Verificar privacidade (nada íntimo em logs/erros), permissões (404 para recurso de outro casal; admin sem dados íntimos) e migrations aplicáveis; corrigir falhas antes de concluir.
