@@ -1,4 +1,7 @@
 SHELL := /bin/bash
+# Carrega variáveis de .env (gitignored); copie de .env.example
+-include .env
+export
 VENV := .venv
 PY := $(VENV)/bin/python
 export DATABASE_URL ?= postgres://casais:casais@localhost:5432/casais
