@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views, views_auth
 
@@ -11,4 +11,11 @@ urlpatterns = [
     path("auth/refresh", views_auth.AuthView.as_view(action="refresh"), name="refresh"),
     path("auth/logout", views_auth.AuthView.as_view(action="logout"), name="logout"),
     path("me", views_auth.MeView.as_view(), name="me"),
+    path("", include("apps.core.urls_catalog")),
+    path("", include("apps.core.urls_couple")),
+    path("", include("apps.core.urls_tracks")),
+    path("", include("apps.core.urls_progression")),
+    path("", include("apps.core.urls_privacy")),
+    path("", include("apps.core.urls_rounds")),
+    path("", include("apps.core.urls_reveal")),
 ]
