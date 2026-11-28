@@ -5,7 +5,7 @@
 
 ## 2. Implementação
 
-- [ ] 2.1 Implementar: Serviço FastAPI inicial; configurações seguras; health e readiness; erros padronizados; logs JSON filtrando dados sensíveis; Docker Compose; sessão SQLAlchemy e Alembic; lint, tipos, testes e CI..
+- [ ] 2.1 Implementar: Serviço Django + Django REST Framework inicial; configurações seguras; health e readiness; erros padronizados; logs JSON filtrando dados sensíveis; Docker Compose; sessão Django ORM e migrations Django; lint, tipos, testes e CI..
 - [ ] 2.2 Atualizar documentação e README do backend conforme a fase.
 
 ## 3. Verificação

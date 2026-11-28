@@ -1,8 +1,14 @@
 from django.urls import path
 
-from .views import HealthView, PingListCreateView
+from . import views, views_auth
 
 urlpatterns = [
-    path("health/", HealthView.as_view(), name="health"),
-    path("pings/", PingListCreateView.as_view(), name="ping-list"),
+    path("health/", views.HealthView.as_view(), name="health"),
+    path("ready/", views.ReadyView.as_view(), name="ready"),
+    path("pings/", views.PingListCreateView.as_view(), name="ping-list"),
+    path("auth/register", views_auth.AuthView.as_view(action="register"), name="register"),
+    path("auth/login", views_auth.AuthView.as_view(action="login"), name="login"),
+    path("auth/refresh", views_auth.AuthView.as_view(action="refresh"), name="refresh"),
+    path("auth/logout", views_auth.AuthView.as_view(action="logout"), name="logout"),
+    path("me", views_auth.MeView.as_view(), name="me"),
 ]

@@ -5,7 +5,7 @@
 
 ## 2. Implementação
 
-- [ ] 2.1 Implementar: Modelos SQLAlchemy 2 para as entidades especificadas; migração inicial reversível; índices e chaves; seeds de 3 trilhas, 30 níveis e sugestões neutras de prêmio; fixtures de banco isolado..
+- [ ] 2.1 Implementar: Modelos Django ORM para as entidades especificadas; migração inicial reversível; índices e chaves; seeds de 3 trilhas, 30 níveis e sugestões neutras de prêmio; fixtures de banco isolado..
 - [ ] 2.2 Atualizar documentação e README do backend conforme a fase.
 
 ## 3. Verificação
