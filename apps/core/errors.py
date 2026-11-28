@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 
@@ -26,3 +27,11 @@ def api_exception_handler(exc, context):
     codes = {400: "validation_error", 401: "unauthorized", 403: "forbidden", 404: "not_found", 409: "conflict", 429: "rate_limited"}
     message = "Request could not be processed."
     return Response({"error": {"code": codes.get(response.status_code, "validation_error"), "message": message, "details": response.data if response.status_code == 400 else None}}, status=response.status_code)
+
+
+def not_found_handler(request, exception=None):
+    return JsonResponse({"error": {"code": "not_found", "message": "Resource not found.", "details": None}}, status=404)
+
+
+def server_error_handler(request):
+    return JsonResponse({"error": {"code": "internal_error", "message": "Unexpected server error.", "details": None}}, status=500)

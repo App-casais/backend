@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -33,7 +34,7 @@ if os.environ.get("ENV") == "production" and (SECRET_KEY == "dev-insecure-change
     raise RuntimeError("DJANGO_SECRET_KEY and JWT_SECRET must be set in production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if os.environ.get("ENV") == "production" else "1") == "1"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
@@ -53,6 +54,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'apps.core.logging.RequestIdMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -147,4 +149,23 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API do backend do App Casais.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+}
+
+# Rate limit de /auth/register e /auth/login (0 desliga; desligado em testes por padrão)
+_TESTING = "test" in sys.argv
+AUTH_RATE_LIMIT_IP = int(os.environ.get("AUTH_RATE_LIMIT_IP", "0" if _TESTING else "30"))
+AUTH_RATE_LIMIT_EMAIL = int(os.environ.get("AUTH_RATE_LIMIT_EMAIL", "0" if _TESTING else "10"))
+AUTH_RATE_LIMIT_WINDOW = int(os.environ.get("AUTH_RATE_LIMIT_WINDOW", "60"))
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"sensitive": {"()": "apps.core.logging.SensitiveDataFilter"}},
+    "formatters": {"json": {"()": "apps.core.logging.JsonFormatter"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json", "filters": ["sensitive"]}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
 }
