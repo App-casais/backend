@@ -115,6 +115,7 @@ class Question(models.Model):
     question_id = models.CharField(primary_key=True, max_length=32)
     model_id = models.PositiveSmallIntegerField()
     level_number = models.PositiveSmallIntegerField()
+    round_number = models.PositiveSmallIntegerField(default=1)  # 1ª ou 2ª tentativa do nível
     position = models.PositiveSmallIntegerField()
     prompt = models.CharField(max_length=400)
     option_a = models.CharField(max_length=200)
@@ -127,7 +128,7 @@ class Question(models.Model):
     active = models.BooleanField(default=True)
     class Meta:
         db_table = "questions"
-        constraints = [models.UniqueConstraint(fields=["model_id", "level_number", "position"], condition=Q(active=True), name="unique_active_question_position")]
+        constraints = [models.UniqueConstraint(fields=["model_id", "level_number", "round_number", "position"], condition=Q(active=True), name="unique_active_question_position")]
         indexes = [models.Index(fields=["model_id", "level_number", "active"])]
     @property
     def options(self):
@@ -189,14 +190,27 @@ class Round(BaseModel):
     couple = models.ForeignKey(Couple, on_delete=models.CASCADE, related_name="rounds")
     enrollment = models.ForeignKey(TrackEnrollment, on_delete=models.PROTECT, related_name="rounds")
     level_number = models.PositiveSmallIntegerField()
+    round_number = models.PositiveSmallIntegerField(default=1)  # cada nível pode ser jogado até 2 vezes
     state = models.CharField(max_length=16, choices=State.choices, default=State.RESPOSTAS_J1)
     j1_user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="rounds_as_j1")
     j2_user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="rounds_as_j2")
     closed_at = models.DateTimeField(null=True, blank=True)
     class Meta:
         db_table = "rounds"
-        constraints = [models.UniqueConstraint(fields=["enrollment", "level_number"], name="unique_round_per_enrollment_level")]
+        constraints = [models.UniqueConstraint(fields=["enrollment", "level_number", "round_number"], name="unique_round_per_enrollment_level")]
         indexes = [models.Index(fields=["couple", "state"])]
+
+
+class ReplayRequest(BaseModel):
+    """Pedido para jogar o nível pela 2ª vez. Só vira rodada 2 quando o parceiro também aceita."""
+    enrollment = models.ForeignKey(TrackEnrollment, on_delete=models.CASCADE, related_name="replay_requests")
+    level_number = models.PositiveSmallIntegerField()
+    requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="replay_requests")
+    accepted_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        db_table = "replay_requests"
+        constraints = [models.UniqueConstraint(fields=["enrollment", "level_number"], name="unique_replay_request")]
 
 
 class RoundQuestion(BaseModel):
@@ -302,6 +316,8 @@ class CoupleReward(BaseModel):
     proposed_by = models.ForeignKey(User, on_delete=models.PROTECT)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PROPOSED)
     accepted_by_user_ids = models.JSONField(default=list)
+    level_number = models.PositiveSmallIntegerField(null=True)  # fase (1..10) do prêmio
+    track = models.ForeignKey(Track, null=True, on_delete=models.PROTECT, related_name="+")  # nível (trilha) do prêmio: fase 1 do nível 1 ≠ fase 1 do nível 3
     class Meta:
         db_table = "couple_rewards"
 

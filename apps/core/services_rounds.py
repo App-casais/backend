@@ -6,7 +6,7 @@ from django.utils import timezone
 from . import crypto
 from .errors import AppError
 from .helpers import couple_for, level_is_playable, partner_for, role_in, user_only
-from .models import Answer, Comment, CoupleReward, Guess, Level, Question, Round, RoundQuestion, RoundResult, TrackEnrollment
+from .models import Answer, Comment, CoupleReward, Guess, Level, Question, ReplayRequest, Round, RoundQuestion, RoundResult, TrackEnrollment
 
 S = Round.State
 OPTIONS = {"A", "B", "C", "D"}
@@ -27,27 +27,30 @@ def invalid(message):
     return AppError("validation_error", message, 400)
 
 
-def create_round(user, level_number):
-    couple = couple_for(user)
+def _active_enrollment(couple, level_number):
     enrollment = TrackEnrollment.objects.filter(couple=couple, status=TrackEnrollment.Status.ACTIVE).first()
     if not enrollment:
         raise AppError("enrollment_required", "An active track enrollment is required.", 409)
     if not Level.objects.filter(track_id=enrollment.track_id, number=level_number).exists():
         raise AppError("not_found", "Resource not found.", 404)
-    if enrollment.rounds.filter(level_number=level_number).exists():
-        raise AppError("conflict", "A round already exists for this level.", 409)
-    if level_number > 1 and not enrollment.rounds.filter(level_number=level_number - 1, state=S.CONCLUIDO).exists():
-        raise AppError("level_locked", "Level is locked.", 409)
-    if not level_is_playable(enrollment.track_id, level_number):
-        raise AppError("level_not_playable", "Level is not playable.", 409)
-    if not CoupleReward.objects.filter(couple=couple, status=CoupleReward.Status.ACCEPTED).exists():
-        raise AppError("rewards_required", "The couple needs at least one accepted reward.", 409)
-    partner = partner_for(couple, user)
-    questions = Question.objects.filter(model_id=enrollment.track_id, level_number=level_number, active=True).order_by("position")
+    return enrollment
+
+
+def _require_rewards(couple, enrollment, level_number):
+    """A fase só começa quando os DOIS já sugeriram o prêmio dela NESTE nível (uma sugestão por pessoa)."""
+    suggested_by = CoupleReward.objects.filter(couple=couple, track_id=enrollment.track_id, level_number=level_number) \
+        .exclude(status=CoupleReward.Status.REMOVED).values("proposed_by").distinct().count()
+    if suggested_by < 2:
+        raise AppError("rewards_required", "Both partners must suggest a reward for this level.", 409)
+
+
+def _start_round(couple, enrollment, level_number, round_number, j1, j2):
+    questions = Question.objects.filter(model_id=enrollment.track_id, level_number=level_number,
+                                        round_number=round_number, active=True).order_by("position")
     try:
         with transaction.atomic():
-            round_obj = Round.objects.create(couple=couple, enrollment=enrollment, level_number=level_number,
-                                             state=S.RESPOSTAS_J1, j1_user=user, j2_user=partner)
+            round_obj = Round.objects.create(couple=couple, enrollment=enrollment, level_number=level_number, round_number=round_number,
+                                             state=S.RESPOSTAS_J1, j1_user=j1, j2_user=j2)
             RoundQuestion.objects.bulk_create([RoundQuestion(
                 round=round_obj, question=q, content_version=q.content_version, position=q.position,
                 snapshot={"prompt": q.prompt, "options": {"A": q.option_a, "B": q.option_b, "C": q.option_c, "D": q.option_d}})
@@ -55,6 +58,83 @@ def create_round(user, level_number):
     except IntegrityError as exc:
         raise AppError("conflict", "A round already exists for this level.", 409) from exc
     return round_obj
+
+
+def create_round(user, level_number):
+    """Cria a 1ª rodada do nível. A 2ª exige o aceite dos dois (ver request_replay)."""
+    couple = couple_for(user)
+    enrollment = _active_enrollment(couple, level_number)
+    existing = enrollment.rounds.filter(level_number=level_number)
+    if existing.filter(round_number=1).exists() and not existing.filter(round_number=2).exists():
+        raise AppError("replay_not_agreed", "Playing a level again needs both partners to agree.", 409)
+    if existing.exists():
+        raise AppError("conflict", "A round already exists for this level.", 409)
+    if level_number > 1 and not enrollment.rounds.filter(
+            level_number=level_number - 1, round_number=1, state=S.CONCLUIDO).exists():
+        raise AppError("level_locked", "Level is locked.", 409)
+    if not level_is_playable(enrollment.track_id, level_number, 1):
+        raise AppError("level_not_playable", "Level is not playable.", 409)
+    _require_rewards(couple, enrollment, level_number)
+    return _start_round(couple, enrollment, level_number, 1, user, partner_for(couple, user))
+
+
+def replay_status(enrollment, level_number, user):
+    """NONE | REQUESTED_BY_ME | REQUESTED_BY_PARTNER | AGREED."""
+    req = ReplayRequest.objects.filter(enrollment=enrollment, level_number=level_number).first()
+    if not req:
+        return "NONE"
+    if req.accepted_by_id:
+        return "AGREED"
+    return "REQUESTED_BY_ME" if req.requested_by_id == user.id else "REQUESTED_BY_PARTNER"
+
+
+def track_finished(enrollment):
+    """Todos os níveis da trilha com a rodada 1 concluída (a repetição só abre no fim da trilha)."""
+    levels = set(Level.objects.filter(track_id=enrollment.track_id).values_list("number", flat=True))
+    done = set(enrollment.rounds.filter(round_number=1, state=S.CONCLUIDO).values_list("level_number", flat=True))
+    return bool(levels) and levels <= done
+
+
+def request_replay(user, level_number):
+    """Pede (ou aceita) jogar o nível de novo, só depois de concluir a trilha. Devolve (status, rodada|None);
+    a rodada 2 nasce quando os dois aceitam."""
+    couple = couple_for(user)
+    enrollment = TrackEnrollment.objects.filter(
+        couple=couple, status__in=[TrackEnrollment.Status.ACTIVE, TrackEnrollment.Status.COMPLETED]).order_by("-updated_at").first()
+    if not enrollment:
+        raise AppError("enrollment_required", "An active track enrollment is required.", 409)
+    if not Level.objects.filter(track_id=enrollment.track_id, number=level_number).exists():
+        raise AppError("not_found", "Resource not found.", 404)
+    if not track_finished(enrollment):
+        raise AppError("replay_not_available", "Levels can only be replayed after finishing the whole track.", 409)
+    first = enrollment.rounds.filter(level_number=level_number, round_number=1).first()
+    if not first or first.state != S.CONCLUIDO:
+        raise AppError("replay_not_available", "The first round must be finished before playing again.", 409)
+    if enrollment.rounds.filter(level_number=level_number, round_number=2).exists():
+        raise AppError("conflict", "This level was already played twice.", 409)
+    if not level_is_playable(enrollment.track_id, level_number, 2):
+        raise AppError("level_not_playable", "Level is not playable.", 409)
+    _require_rewards(couple, enrollment, level_number)
+    req, created = ReplayRequest.objects.select_for_update().get_or_create(
+        enrollment=enrollment, level_number=level_number, defaults={"requested_by": user})
+    if created or req.requested_by_id == user.id:
+        return "REQUESTED_BY_ME", None
+    # o parceiro já tinha pedido: aceite mútuo, quem pediu primeiro é J1
+    req.accepted_by, req.accepted_at = user, timezone.now()
+    req.save(update_fields=["accepted_by", "accepted_at", "updated_at"])
+    return "AGREED", _start_round(couple, enrollment, level_number, 2, req.requested_by, user)
+
+
+def cancel_replay(user, level_number):
+    """Retira/recusa o pedido pendente (qualquer um dos dois)."""
+    couple = couple_for(user)
+    enrollment = TrackEnrollment.objects.filter(
+        couple=couple, status__in=[TrackEnrollment.Status.ACTIVE, TrackEnrollment.Status.COMPLETED]).order_by("-updated_at").first()
+    if not enrollment:
+        raise AppError("not_found", "Resource not found.", 404)
+    deleted, _ = ReplayRequest.objects.filter(enrollment=enrollment, level_number=level_number, accepted_by__isnull=True).delete()
+    if not deleted:
+        raise AppError("not_found", "Resource not found.", 404)
 
 
 def locked_round(request, round_id):
@@ -70,7 +150,7 @@ def level_theme(round_obj):
 
 
 def round_data(round_obj, user):
-    out = {"id": str(round_obj.id), "level_number": round_obj.level_number, "theme": level_theme(round_obj),
+    out = {"id": str(round_obj.id), "level_number": round_obj.level_number, "round_number": round_obj.round_number, "theme": level_theme(round_obj),
            "state": round_obj.state, "my_role": role_in(round_obj, user)}
     choice = getattr(round_obj, "reward_choice", None)
     if choice:

@@ -19,6 +19,25 @@ class LevelRoundsView(APIView):
         return Response({"round": svc.round_data(round_obj, user)}, status=201)
 
 
+class LevelReplayView(APIView):
+    @extend_schema(**DOC, summary="Pede ou aceita jogar o nível pela 2ª vez (a rodada 2 só abre com o aceite dos dois)")
+    def post(self, request, level_number):
+        user = user_only(request)
+        with transaction.atomic():
+            status, round_obj = svc.request_replay(user, level_number)
+        body = {"replay_status": status}
+        if round_obj:
+            body["round"] = svc.round_data(round_obj, user)
+        return Response(body, status=201 if round_obj else 202)
+
+    @extend_schema(request=None, responses={204: None}, tags=TAG, summary="Retira ou recusa o pedido pendente")
+    def delete(self, request, level_number):
+        user = user_only(request)
+        with transaction.atomic():
+            svc.cancel_replay(user, level_number)
+        return Response(status=204)
+
+
 class RoundView(APIView):
     @extend_schema(**DOC, summary="Estado da rodada")
     def get(self, request, round_id):

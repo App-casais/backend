@@ -116,7 +116,9 @@ class LevelTests(Base):
         r2 = Round.objects.create(couple=self.couple, enrollment=e, level_number=2, state="REVELACAO", j1_user=self.a, j2_user=self.b)
         levels = self.ca.get(f"{API}/couples/me/levels").json()
         self.assertEqual(len(levels), 10)
-        self.assertEqual(levels[0], {"number": 1, "theme": "Nível 1", "status": "DONE", "round_id": str(r1.id), "my_score": 3, "partner_score": 5})
+        self.assertEqual(levels[0], {"number": 1, "theme": "Nível 1", "status": "DONE", "round_id": str(r1.id), "my_score": 3, "partner_score": 5,
+                                     "rounds": [{"round_number": 1, "round_id": str(r1.id), "state": "CONCLUIDO"}],
+                                     "current_round_id": str(r1.id), "current_round_number": 1, "replay_available": False, "replay_status": "NONE"})
         self.assertEqual(levels[1]["status"], "IN_PROGRESS")
         self.assertEqual(levels[1]["round_id"], str(r2.id))
         self.assertNotIn("my_score", levels[1])
@@ -146,8 +148,14 @@ class LevelTests(Base):
 
 
 class RewardTests(Base):
+    def setUp(self):
+        super().setUp()
+        # o prêmio pertence ao nível (trilha) ativo
+        self.ca.post(f"{API}/couples/me/enrollment", {"track_id": 1}, format="json")
+        self.cb.post(f"{API}/couples/me/enrollment/accept")
+
     def propose(self, client, body):
-        return client.post(f"{API}/couples/me/rewards", body, format="json")
+        return client.post(f"{API}/couples/me/rewards", {"level_number": 1, **body}, format="json")
 
     def test_suggestions(self):
         r = self.ca.get(f"{API}/reward-suggestions").json()

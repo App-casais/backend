@@ -14,9 +14,9 @@ MAX_PROMPT = 400
 MAX_OPTION = 200
 MAX_THEME = 120
 INTIMACY_RANGE = (1, 5)
-ID_RE = re.compile(r"^M(\d+)-\d+$")
-FIELDS = {"question_id", "model_id", "level_number", "position", "prompt", "options", "theme", "intimacy_level", "active"}
-REQUIRED = FIELDS - {"active"}
+ID_RE = re.compile(r"^M(\d+)-(?:\d+|N\d{2}-R\d-Q\d{2})$")
+FIELDS = {"question_id", "model_id", "level_number", "round_number", "position", "prompt", "options", "theme", "intimacy_level", "active"}
+REQUIRED = FIELDS - {"active", "round_number"}
 
 
 def _int(value, low, high):
@@ -40,7 +40,7 @@ def validate_question(item):
         return [("", "must be an object")]
     errors = [(name, "unknown field") for name in item if name not in FIELDS]
     errors += [(name, "required") for name in REQUIRED if name not in item]
-    for name, low, high in (("model_id", 1, 3), ("level_number", 1, 10), ("position", 1, 7), ("intimacy_level", *INTIMACY_RANGE)):
+    for name, low, high in (("model_id", 1, 3), ("level_number", 1, 10), ("round_number", 1, 2), ("position", 1, 7), ("intimacy_level", *INTIMACY_RANGE)):
         if name in item and not _int(item[name], low, high):
             errors.append((name, f"must be an integer between {low} and {high}"))
     for name, limit in (("prompt", MAX_PROMPT), ("theme", MAX_THEME)):
@@ -92,7 +92,7 @@ def validate_catalog(payload):
             if qid in ids:
                 errors.append(err(index, "question_id", "duplicated in file"))
             ids[qid] = index
-        slot = (item.get("model_id"), item.get("level_number"), item.get("position"))
+        slot = (item.get("model_id"), item.get("level_number"), item.get("round_number", 1), item.get("position"))
         if item.get("active", True) is True and all(_int(v, 1, 10) for v in slot):
             if slot in positions:
                 errors.append(err(index, "position", "position already used by another active question in file"))
@@ -106,18 +106,18 @@ def _content(item):
 
 
 def _meta(item):
-    return {"model_id": item["model_id"], "level_number": item["level_number"], "position": item["position"],
+    return {"model_id": item["model_id"], "level_number": item["level_number"], "round_number": item.get("round_number", 1), "position": item["position"],
             "theme": item["theme"], "intimacy_level": item["intimacy_level"], "active": item.get("active", True)}
 
 
 def snapshot(question):
-    return {"model_id": question.model_id, "level_number": question.level_number, "position": question.position,
+    return {"model_id": question.model_id, "level_number": question.level_number, "round_number": question.round_number, "position": question.position,
             "prompt": question.prompt, "options": question.options, "theme": question.theme,
             "intimacy_level": question.intimacy_level, "active": question.active}
 
 
-def position_taken(model_id, level_number, position, exclude_id):
-    return Question.objects.filter(model_id=model_id, level_number=level_number, position=position, active=True).exclude(pk=exclude_id).exists()
+def position_taken(model_id, level_number, round_number, position, exclude_id):
+    return Question.objects.filter(model_id=model_id, level_number=level_number, round_number=round_number, position=position, active=True).exclude(pk=exclude_id).exists()
 
 
 class _Rollback(Exception):
@@ -133,7 +133,7 @@ def _apply(questions):
     for index, item in order:
         meta, content = _meta(item), _content(item)
         question = Question.objects.select_for_update().filter(pk=item["question_id"]).first()
-        if meta["active"] and position_taken(meta["model_id"], meta["level_number"], meta["position"], item["question_id"]):
+        if meta["active"] and position_taken(meta["model_id"], meta["level_number"], meta["round_number"], meta["position"], item["question_id"]):
             errors.append({"index": index, "field": "position", "issue": "position_taken"})
             continue
         if question is None:

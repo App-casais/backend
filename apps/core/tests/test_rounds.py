@@ -37,7 +37,8 @@ def make_world(rewards=True, levels=2):
         CoupleMember.objects.create(couple=couple, user=u)
     TrackEnrollment.objects.create(couple=couple, track=track, status="ACTIVE", proposed_by=a, accepted_by_user_ids=[str(a.id), str(b.id)])
     if rewards:
-        CoupleReward.objects.create(couple=couple, title="Jantar", proposed_by=a, status="ACCEPTED")
+        for who, title in ((a, "Jantar"), (b, "Cinema")):  # uma sugestão de cada um para a fase 1
+            CoupleReward.objects.create(couple=couple, title=title, proposed_by=who, status="ACCEPTED", level_number=1, track_id=90)
     return a, b, couple
 
 
@@ -134,8 +135,10 @@ class RoundCreationTests(RoundBase):
         CoupleReward.objects.all().delete()
         r = self.ca.post("/api/v1/levels/1/rounds")
         self.assertEqual((r.status_code, r.json()["error"]["code"]), (409, "rewards_required"))
-        CoupleReward.objects.create(couple=self.couple, title="x", proposed_by=self.a, status="PROPOSED")
-        self.assertEqual(self.ca.post("/api/v1/levels/1/rounds").status_code, 409)
+        CoupleReward.objects.create(couple=self.couple, title="x", proposed_by=self.a, status="PROPOSED", level_number=1, track_id=90)
+        self.assertEqual(self.ca.post("/api/v1/levels/1/rounds").status_code, 409)  # só um sugeriu
+        CoupleReward.objects.create(couple=self.couple, title="y", proposed_by=self.b, status="PROPOSED", level_number=1, track_id=90)
+        self.assertEqual(self.ca.post("/api/v1/levels/1/rounds").status_code, 201)  # os dois sugeriram
 
     def test_one_round_per_level_and_locked_level(self):
         self.create()
@@ -143,8 +146,67 @@ class RoundCreationTests(RoundBase):
         r = self.ca.post("/api/v1/levels/2/rounds")
         self.assertEqual((r.status_code, r.json()["error"]["code"]), (409, "level_locked"))
         Round.objects.filter(id=self.rid).update(state="CONCLUIDO")
+        for who in (self.a, self.b):
+            CoupleReward.objects.create(couple=self.couple, title="Fase 2", proposed_by=who, status="ACCEPTED", level_number=2, track_id=90)
         self.assertEqual(self.cb.post("/api/v1/levels/2/rounds").json()["round"]["my_role"], "J1")
         self.assertEqual(self.ca.post("/api/v1/levels/3/rounds").status_code, 404)
+
+    def finish_track(self):
+        """Conclui os demais níveis da trilha de teste (make_world cria 2 níveis)."""
+        enrollment = TrackEnrollment.objects.get(status="ACTIVE")
+        for n in range(2, 3):
+            Round.objects.get_or_create(enrollment=enrollment, level_number=n, round_number=1, defaults={
+                "couple": self.couple, "state": "CONCLUIDO", "j1_user": self.a, "j2_user": self.b})
+
+    def add_round2_questions(self):
+        for pos in range(1, 8):
+            Question.objects.create(question_id=f"T-1-R2-{pos}", model_id=90, level_number=1, round_number=2, position=pos,
+                                    prompt=f"R2 P{pos}", option_a="a", option_b="b", option_c="c", option_d="d", theme="t", intimacy_level=1)
+
+    def test_second_round_needs_both_partners_to_agree(self):
+        self.add_round2_questions()
+        self.create()
+        replay = "/api/v1/levels/1/replay"
+        self.assertEqual(self.ca.post(replay).status_code, 409)  # 1ª rodada ainda não concluída
+        Round.objects.filter(id=self.rid).update(state="CONCLUIDO")
+        # com o nível 1 concluído mas a trilha não, ainda não dá para repetir
+        r = self.ca.post(replay)
+        self.assertEqual((r.status_code, r.json()["error"]["code"]), (409, "replay_not_available"))
+        self.assertFalse(self.ca.get("/api/v1/couples/me/levels").json()[0]["replay_available"])
+        self.finish_track()
+        levels = self.ca.get("/api/v1/couples/me/levels").json()
+        self.assertEqual((levels[0]["replay_available"], levels[0]["replay_status"]), (True, "NONE"))
+        # abrir direto pela rota de rodada não vale sem aceite
+        r = self.ca.post("/api/v1/levels/1/rounds")
+        self.assertEqual((r.status_code, r.json()["error"]["code"]), (409, "replay_not_agreed"))
+        # Ana pede: fica pendente (e repetir o pedido não aceita por ela mesma)
+        for _ in range(2):
+            r = self.ca.post(replay)
+            self.assertEqual((r.status_code, r.json()["replay_status"]), (202, "REQUESTED_BY_ME"))
+        self.assertEqual(Round.objects.filter(round_number=2).count(), 0)
+        self.assertEqual(self.cb.get("/api/v1/couples/me/levels").json()[0]["replay_status"], "REQUESTED_BY_PARTNER")
+        # Beto aceita: nasce a rodada 2, com Ana (quem pediu) como J1
+        r = self.cb.post(replay)
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual((r.json()["round"]["round_number"], r.json()["round"]["my_role"]), (2, "J2"))
+        self.rid = r.json()["round"]["id"]
+        self.assertEqual(self.ca.get(self.url("step")).json()["questions"][0]["prompt"], "R2 P1")
+        self.assertEqual(self.ca.post(replay).status_code, 409)
+        Round.objects.filter(id=self.rid).update(state="CONCLUIDO")
+        self.assertEqual(self.ca.post(replay).status_code, 409)
+        self.assertFalse(self.ca.get("/api/v1/couples/me/levels").json()[0]["replay_available"])
+
+    def test_replay_can_be_declined_and_needs_questions(self):
+        self.create()
+        Round.objects.filter(id=self.rid).update(state="CONCLUIDO")
+        self.finish_track()
+        r = self.ca.post("/api/v1/levels/1/replay")
+        self.assertEqual((r.status_code, r.json()["error"]["code"]), (409, "level_not_playable"))
+        self.add_round2_questions()
+        self.ca.post("/api/v1/levels/1/replay")
+        self.assertEqual(self.cb.delete("/api/v1/levels/1/replay").status_code, 204)
+        self.assertEqual(self.cb.delete("/api/v1/levels/1/replay").status_code, 404)
+        self.assertEqual(self.ca.get("/api/v1/couples/me/levels").json()[0]["replay_status"], "NONE")
 
     def test_requires_active_enrollment_and_playable_level(self):
         Question.objects.filter(question_id="T-1-7").update(active=False)
@@ -219,7 +281,7 @@ class RoundPremiacaoTests(RoundBase):
         self.assertEqual((act(self.ca), act(self.cb)), ("CHOOSE_REWARD", "WAIT"))
         RoundResult.objects.update(winner="TIE")
         self.assertEqual((act(self.ca), act(self.cb)), ("CHOOSE_REWARD", "CHOOSE_REWARD"))
-        choice = RewardChoice.objects.create(round_id=self.rid, couple_reward=CoupleReward.objects.get(), proposed_by=self.a)
+        choice = RewardChoice.objects.create(round_id=self.rid, couple_reward=CoupleReward.objects.filter(proposed_by=self.a).get(), proposed_by=self.a)
         self.assertEqual((act(self.ca), act(self.cb)), ("WAIT", "CONFIRM_REWARD"))
         self.assertEqual(self.ca.get(f"/api/v1/rounds/{self.rid}").json()["reward_title"], "Jantar")
         Round.objects.filter(id=self.rid).update(state="CONCLUIDO")

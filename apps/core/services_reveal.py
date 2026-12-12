@@ -99,7 +99,7 @@ def build_reveal(round_obj, user):
             "my_withdrawn": bool(my and my.withdrawn_at),
             "my_share_comment": bool(my and (c := _comment_row(my)) is not None and c.share_with_partner),
         })
-    return {"level_number": round_obj.level_number, "scores": {"me": mine, "partner": theirs, "winner": winner}, "items": items}
+    return {"level_number": round_obj.level_number, "round_number": round_obj.round_number, "concluded_at": round_obj.closed_at or round_obj.updated_at, "scores": {"me": mine, "partner": theirs, "winner": winner}, "items": items}
 
 
 def _comment_row(answer):
@@ -185,9 +185,9 @@ def choose_reward(round_obj, user, reward_id):
     winner_id = _winner_user_id(round_obj)
     if winner_id is not None and winner_id != user.id:
         raise AppError("forbidden", "Only the winner can choose the reward.", 403)
-    reward = round_obj.couple.rewards.filter(id=reward_id, status="ACCEPTED").first() if _is_uuid(reward_id) else None
+    reward = round_obj.couple.rewards.filter(id=reward_id, level_number=round_obj.level_number, track_id=round_obj.enrollment.track_id).exclude(status="REMOVED").first() if _is_uuid(reward_id) else None
     if reward is None:
-        raise AppError("validation_error", "Reward must be an accepted couple reward.", 422)
+        raise AppError("validation_error", "Reward must be an accepted reward for this level.", 422)
     choice, _ = RewardChoice.objects.update_or_create(
         round=round_obj, defaults={"couple_reward": reward, "proposed_by": user, "confirmed_by": None})
     if winner_id is not None:

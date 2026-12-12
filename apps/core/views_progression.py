@@ -32,7 +32,7 @@ class HistoryView(APIView):
             mine, theirs = (res.score_j1, res.score_j2) if mine_j1 else (res.score_j2, res.score_j1)
             winner = "TIE" if res.winner == "TIE" else ("ME" if (res.winner == "J1") == mine_j1 else "PARTNER")
             choice = getattr(r, "reward_choice", None)
-            items.append({"round_id": str(r.id), "track_id": r.enrollment.track_id, "level_number": r.level_number,
+            items.append({"round_id": str(r.id), "track_id": r.enrollment.track_id, "level_number": r.level_number, "round_number": r.round_number,
                           "theme": themes.get((r.enrollment.track_id, r.level_number)), "my_score": mine, "partner_score": theirs,
                           "winner": winner, "reward_title": choice.couple_reward.title if choice else None,
                           "concluded_at": r.closed_at or r.updated_at})

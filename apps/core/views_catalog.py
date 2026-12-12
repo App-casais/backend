@@ -31,7 +31,7 @@ def _import_summary(rec):
 
 
 def _question(q):
-    return {"question_id": q.question_id, "model_id": q.model_id, "level_number": q.level_number, "position": q.position,
+    return {"question_id": q.question_id, "model_id": q.model_id, "level_number": q.level_number, "round_number": q.round_number, "position": q.position,
             "theme": q.theme, "intimacy_level": q.intimacy_level, "content_version": q.content_version, "active": q.active}
 
 
@@ -82,7 +82,7 @@ class CatalogQuestionListView(APIView):
             raise AppError("validation_error", "Invalid filter.", 400) from exc
         if "active" in params:
             filters["active"] = params["active"].lower() == "true"
-        queryset = Question.objects.filter(**filters).order_by("model_id", "level_number", "position", "question_id")
+        queryset = Question.objects.filter(**filters).order_by("model_id", "level_number", "round_number", "position", "question_id")
         return paginate(request, queryset, _question)
 
 
@@ -95,7 +95,7 @@ class CatalogQuestionDetailView(APIView):
             raise AppError("validation_error", "active must be a boolean.", 400)
         with transaction.atomic():
             question = get_object_or_404(Question.objects.select_for_update(), pk=question_id)
-            if active and position_taken(question.model_id, question.level_number, question.position, question.pk):
+            if active and position_taken(question.model_id, question.level_number, question.round_number, question.position, question.pk):
                 raise AppError("position_taken", "An active question already uses this position.", 409)
             question.active = active
             try:

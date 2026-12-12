@@ -56,9 +56,9 @@ def audit(user, action, target, meta=None):
                             target_id=str(target.pk), meta=meta or {})
 
 
-def level_is_playable(track_id, level_number):
-    """Nível jogável = 7 posições distintas com pergunta ativa."""
-    return Question.objects.filter(model_id=track_id, level_number=level_number, active=True) \
+def level_is_playable(track_id, level_number, round_number=1):
+    """Nível jogável (na rodada) = 7 posições distintas com pergunta ativa."""
+    return Question.objects.filter(model_id=track_id, level_number=level_number, round_number=round_number, active=True) \
         .values("position").distinct().count() == 7
 
 

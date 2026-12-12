@@ -15,7 +15,7 @@ def report_rows(couple, track_id, user):
     answers = {(a.round_id, a.user_id, a.question_id): a for a in Answer.objects.filter(round_id__in=ids)}
     marks = {(m.round_id, m.question_id): m.mark for m in Reflection.objects.filter(round_id__in=ids, user=user)}
     rows = []
-    guesses = Guess.objects.filter(round_id__in=ids, guesser_user=user).select_related("question").order_by("round__level_number", "question__position")
+    guesses = Guess.objects.filter(round_id__in=ids, guesser_user=user).select_related("question").order_by("round__level_number", "round__round_number", "question__position")
     for g in guesses:
         answer = answers.get((g.round_id, partner_of[g.round_id], g.question_id))
         if not is_countable(answer):
@@ -38,7 +38,9 @@ def refresh_report(couple, track_id):
 def on_round_concluded(round_obj):
     """Se os 10 níveis da trilha estão concluídos, marca a inscrição COMPLETED e gera o relatório (idempotente)."""
     enrollment = round_obj.enrollment
-    done = set(Round.objects.filter(enrollment=enrollment, state=Round.State.CONCLUIDO).values_list("level_number", flat=True))
+    if round_obj.round_number != 1:
+        return None  # a 2ª tentativa é opcional e não conclui a trilha
+    done = set(Round.objects.filter(enrollment=enrollment, round_number=1, state=Round.State.CONCLUIDO).values_list("level_number", flat=True))
     done.add(round_obj.level_number)
     if not all(n in done for n in LEVELS):
         return None

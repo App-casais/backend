@@ -50,10 +50,14 @@ class FullFlowTests(TestCase):
         self.assertEqual(levels[0]["status"], "AVAILABLE")
         self.assertEqual(levels[1]["status"], "LOCKED")
 
-        # sem prêmio aceito não cria rodada
+        # a fase só começa quando os DOIS sugerem o prêmio dela
         self.assertEqual(a.post("/api/v1/levels/1/rounds").status_code, 409)
-        rw = a.post("/api/v1/couples/me/rewards", {"title": "Noite de jogo"}, format="json").json()
-        self.assertEqual(b.post(f"/api/v1/couples/me/rewards/{rw['id']}/accept").status_code, 200)
+        rw = a.post("/api/v1/couples/me/rewards", {"title": "Noite de jogo", "level_number": 1}, format="json").json()
+        self.assertEqual(a.post("/api/v1/levels/1/rounds").status_code, 409)  # falta o parceiro
+        b.post("/api/v1/couples/me/rewards", {"title": "Cinema", "level_number": 1}, format="json")
+        # a sugestão do parceiro fica oculta até a premiação
+        listed = a.get("/api/v1/couples/me/rewards?level_number=1").json()
+        self.assertEqual(sorted(x["title"] for x in listed), ["", "Noite de jogo"])
 
         rid = a.post("/api/v1/levels/1/rounds").json()["round"]["id"]
         self.assertEqual(self.answer_all(a, rid, "selected_option", "my-answers").status_code, 200)

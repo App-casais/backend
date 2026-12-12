@@ -30,7 +30,7 @@ class RevealBase(TestCase):
             q = Question.objects.create(question_id=qid, model_id=2, level_number=1, position=i, prompt=f"P{i}", option_a="a",
                                         option_b="b", option_c="c", option_d="d", theme="comunicação", intimacy_level=1)
             RoundQuestion.objects.create(round=self.round, question=q, content_version=1, position=i)
-        self.reward = CoupleReward.objects.create(couple=self.couple, title="Jantar", proposed_by=self.a, status="ACCEPTED")
+        self.reward = CoupleReward.objects.create(couple=self.couple, title="Jantar", proposed_by=self.a, status="ACCEPTED", level_number=1, track_id=2)
 
     def fill(self, a_correct, b_correct):
         """Ambos respondem A; palpites certos (A) ou errados (B) nas primeiras N perguntas."""

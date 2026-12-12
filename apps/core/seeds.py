@@ -1,12 +1,15 @@
+import json
 import os
 import secrets
 from datetime import date
+from pathlib import Path
 
 from django.utils import timezone
 
-from .models import Level, Ping, Question, RewardSuggestion, Track, User
+from .models import Level, Ping, Question, QuestionVersion, RewardSuggestion, Track, User
 from .security import hash_password
 
+QUESTION_BANK = Path(__file__).parent / "seed_data" / "banco_perguntas.json"
 PINGS = ["pong", "hello from seed"]
 TRACKS = [
     (1, "Descoberta", "Conversa leve para conhecer preferências."),
@@ -34,6 +37,31 @@ def seed_catalog_basics() -> int:
     return created
 
 
+def seed_question_bank(path=QUESTION_BANK) -> int:
+    """Catálogo padrão: 3 trilhas x 10 níveis x 2 rodadas x 7 perguntas (JSON em seed_data/). Idempotente."""
+    seed_catalog_basics()
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    for m in data["modelos"]:
+        Track.objects.filter(id=m["id"]).update(name=m["nome"])
+    created = 0
+    for q in data["perguntas"]:
+        Level.objects.filter(track_id=q["modelo"], number=q["nivel"]).update(theme=q["nivel_titulo"])
+        alt = q["alternativas"]
+        current = Question.objects.filter(question_id=q["id"]).first()
+        if current and (current.prompt, current.option_a, current.option_b, current.option_c, current.option_d) != (
+                q["pergunta"], alt["A"], alt["B"], alt["C"], alt["D"]):
+            QuestionVersion.objects.get_or_create(question=current, content_version=current.content_version, defaults={"snapshot": {
+                "prompt": current.prompt, "options": current.options}})
+            current.content_version += 1
+            current.save(update_fields=["content_version"])
+        _, was_created = Question.objects.update_or_create(question_id=q["id"], defaults={
+            "model_id": q["modelo"], "level_number": q["nivel"], "round_number": q["rodada"], "position": q["ordem"],
+            "prompt": q["pergunta"], "option_a": alt["A"], "option_b": alt["B"], "option_c": alt["C"], "option_d": alt["D"],
+            "theme": q["nivel_titulo"], "intimacy_level": q.get("intimacy_level", (q["nivel"] - 1) // 2 + 1), "active": True})
+        created += was_created
+    return created
+
+
 def seed_demo_catalog() -> int:
     """Catálogo DEMO neutro: 3 trilhas x 10 níveis x 7 perguntas placeholder (só para dev)."""
     seed_catalog_basics()
@@ -42,7 +70,7 @@ def seed_demo_catalog() -> int:
         for level in Level.objects.filter(track_id=track_id):
             for position in range(1, 8):
                 number = level.number
-                if Question.objects.filter(model_id=track_id, level_number=number, position=position, active=True).exclude(question_id__startswith="M").exists():
+                if Question.objects.filter(model_id=track_id, level_number=number, round_number=1, position=position, active=True).exists():
                     continue
                 _, was_created = Question.objects.get_or_create(
                     question_id=f"M{track_id}-{(number - 1) * 7 + position:03d}",
@@ -70,4 +98,4 @@ def seed_demo_users() -> tuple:
 
 def run_all() -> int:
     """Executa todos os seeds. Idempotente: pode rodar várias vezes."""
-    return seed_pings() + seed_catalog_basics()
+    return seed_pings() + seed_catalog_basics() + seed_question_bank()

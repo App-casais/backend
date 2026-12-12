@@ -20,17 +20,23 @@ class DemoCatalogTests(TestCase):
         self.assertEqual(len({q.option_a, q.option_b, q.option_c, q.option_d}), 4)
         self.assertTrue(all(1 <= x <= 5 for x in Question.objects.values_list("intimacy_level", flat=True)))
 
-    @override_settings(DEBUG=True)
-    def test_seed_command_generates_catalog_in_debug_unless_skipped(self):
-        call_command("seed", "--no-demo-catalog")
-        self.assertEqual(Question.objects.count(), 0)
+    def test_seed_command_loads_default_question_bank(self):
         call_command("seed")
-        self.assertEqual(Question.objects.count(), 210)
+        call_command("seed")
+        self.assertEqual(Question.objects.count(), 420)
+        self.assertEqual(Question.objects.filter(active=True).count(), 420)
+        for model_id in (1, 2, 3):
+            for level in range(1, 11):
+                for rnd in (1, 2):
+                    qs = Question.objects.filter(model_id=model_id, level_number=level, round_number=rnd)
+                    self.assertEqual(sorted(qs.values_list("position", flat=True)), list(range(1, 8)))
+                r1 = set(Question.objects.filter(model_id=model_id, level_number=level, round_number=1).values_list("prompt", flat=True))
+                r2 = set(Question.objects.filter(model_id=model_id, level_number=level, round_number=2).values_list("prompt", flat=True))
+                self.assertFalse(r1 & r2)
 
-    @override_settings(DEBUG=False)
-    def test_seed_command_skips_catalog_without_debug(self):
-        call_command("seed")
-        self.assertEqual(Question.objects.count(), 0)
+    def test_demo_catalog_does_not_clash_with_default_bank(self):
+        call_command("seed", "--demo-catalog")
+        self.assertEqual(Question.objects.count(), 420)
 
 
 class DemoUsersTests(TestCase):

@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from .errors import AppError
 from .helpers import couple_for, data, level_is_playable, now, role_in, track_is_playable, user_only
+from .services_rounds import replay_status, track_finished
 from .models import CoupleReward, Level, RewardSuggestion, Round, Track, TrackEnrollment
 
 TAGS = ["tracks"]
@@ -119,7 +120,11 @@ class LevelListView(APIView):
         if not enrollment:
             raise _not_found()
         completed = enrollment.status == Status.COMPLETED
-        rounds = {r.level_number: r for r in Round.objects.filter(enrollment=enrollment).select_related("result")}
+        by_level = {}
+        for r in Round.objects.filter(enrollment=enrollment).select_related("result").order_by("round_number"):
+            by_level.setdefault(r.level_number, {})[r.round_number] = r
+        rounds = {n: rs.get(1) for n, rs in by_level.items()}
+        finished = completed or track_finished(enrollment)
         body, prev_done = [], True
         for level in Level.objects.filter(track=enrollment.track).order_by("number"):
             rnd = rounds.get(level.number)
@@ -130,6 +135,14 @@ class LevelListView(APIView):
                 item["status"] = "IN_PROGRESS"
             else:
                 item["status"] = "AVAILABLE" if prev_done and level_is_playable(enrollment.track_id, level.number) else "LOCKED"
+            level_rounds = by_level.get(level.number, {})
+            current = level_rounds.get(2) or rnd
+            item["rounds"] = [{"round_number": n, "round_id": str(r.id), "state": r.state} for n, r in sorted(level_rounds.items())]
+            if current:
+                item["current_round_id"], item["current_round_number"] = str(current.id), current.round_number
+            item["replay_status"] = replay_status(enrollment, level.number, user)
+            item["replay_available"] = bool(finished and rnd and rnd.state == Round.State.CONCLUIDO and 2 not in level_rounds
+                                            and level_is_playable(enrollment.track_id, level.number, 2))
             if rnd:
                 item["round_id"] = str(rnd.id)
                 result = getattr(rnd, "result", None)
@@ -142,8 +155,22 @@ class LevelListView(APIView):
         return Response(body)
 
 
-def _reward_data(r):
-    return {"id": str(r.id), "title": r.title, "status": r.status, "proposed_by": str(r.proposed_by_id), "accepted_by": [str(u) for u in r.accepted_by_user_ids]}
+def _active_track_id(couple):
+    e = TrackEnrollment.objects.filter(couple=couple, status=TrackEnrollment.Status.ACTIVE).first()
+    return e.track_id if e else None
+
+
+def _reward_data(r, user=None):
+    out = {"id": str(r.id), "title": r.title, "status": r.status, "level_number": r.level_number, "track_id": r.track_id,
+           "proposed_by": str(r.proposed_by_id), "accepted_by": [str(u) for u in r.accepted_by_user_ids]}
+    if user is not None:
+        choice = r.rewardchoice_set.filter(chosen_at__isnull=False).select_related("round__result").first()
+        result = getattr(choice.round, "result", None) if choice else None
+        winner = None
+        if result:
+            winner = "TIE" if result.winner == "TIE" else ("ME" if (result.winner == "J1") == (choice.round.j1_user_id == user.id) else "PARTNER")
+        out.update(chosen=choice is not None, winner=winner, won_round_id=str(choice.round_id) if choice else None)
+    return out
 
 
 def _reward_for(couple, reward_id):
@@ -167,15 +194,35 @@ class SuggestionListView(APIView):
 class RewardListView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
     def get(self, request):
-        couple = couple_for(user_only(request))
+        user = user_only(request)
+        couple = couple_for(user)
         rewards = CoupleReward.objects.filter(couple=couple).exclude(status=CoupleReward.Status.REMOVED).order_by("created_at")
-        return Response([_reward_data(r) for r in rewards])
+        level = request.query_params.get("level_number")
+        if level is not None:
+            if not level.isdigit():
+                raise AppError("validation_error", "Invalid level_number.", 400)
+            # a fase pertence ao nível (trilha) ATIVO: fase 1 do nível 1 ≠ fase 1 do nível 3
+            track_id = request.query_params.get("track_id") or _active_track_id(couple)
+            rewards = rewards.filter(level_number=int(level), track_id=track_id)
+        # a sugestão do parceiro fica em segredo até a fase chegar na premiação
+        revealed = set(Round.objects.filter(couple=couple, state__in=[Round.State.PREMIACAO, Round.State.CONCLUIDO])
+                       .values_list("enrollment__track_id", "level_number"))
+        out = []
+        for r in rewards:
+            d = _reward_data(r, user)
+            if not d["chosen"] and r.proposed_by_id != user.id and (r.track_id, r.level_number) not in revealed:
+                d["title"], d["hidden"] = "", True
+            out.append(d)
+        return Response(out)
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT}, tags=TAGS)
     def post(self, request):
         user = user_only(request)
         couple = couple_for(user)
         body = data(request)
+        level = body.get("level_number")
+        if isinstance(level, bool) or not isinstance(level, int) or not 1 <= level <= 10:
+            raise AppError("validation_error", "Invalid level_number.", 400)
         if body.get("suggestion_id") is not None:
             try:
                 suggestion = RewardSuggestion.objects.filter(pk=uuid.UUID(str(body["suggestion_id"]))).first()
@@ -189,8 +236,18 @@ class RewardListView(APIView):
             if not isinstance(title, str) or not (1 <= len(title.strip()) <= TITLE_MAX) or re.search(r"[<>]", title):
                 raise AppError("validation_error", "Invalid title.", 400)
             title = title.strip()
-        reward = CoupleReward.objects.create(couple=couple, title=title, proposed_by=user, accepted_by_user_ids=[str(user.id)])
-        return Response(_reward_data(reward), status=201)
+        track_id = _active_track_id(couple)
+        if track_id is None:
+            raise AppError("enrollment_required", "An active track enrollment is required.", 409)
+        # uma sugestão por pessoa por fase DE CADA NÍVEL: reenviar substitui a anterior (idempotente)
+        reward = CoupleReward.objects.filter(couple=couple, proposed_by=user, level_number=level, track_id=track_id) \
+            .exclude(status=CoupleReward.Status.REMOVED).filter(rewardchoice__isnull=True).first()
+        if reward:
+            reward.title = title
+            reward.save(update_fields=["title", "updated_at"])
+            return Response(_reward_data(reward, user))
+        reward = CoupleReward.objects.create(couple=couple, title=title, proposed_by=user, level_number=level, track_id=track_id, accepted_by_user_ids=[str(user.id)])
+        return Response(_reward_data(reward, user), status=201)
 
 
 class RewardAcceptView(APIView):
