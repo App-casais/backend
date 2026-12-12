@@ -301,9 +301,16 @@ class RevealSeen(BaseModel):
 
 
 class RewardSuggestion(BaseModel):
+    """Sugestão de prêmio do catálogo (seed_data/catalogo_premiacoes.json): 4 por fase de cada nível."""
+    code = models.CharField(max_length=32, unique=True, null=True)  # ex.: M1-F01-P1
+    track = models.ForeignKey(Track, null=True, on_delete=models.CASCADE, related_name="reward_suggestions")  # nível
+    level_number = models.PositiveSmallIntegerField(null=True)  # fase (1..10)
+    position = models.PositiveSmallIntegerField(default=1)
     title = models.CharField(max_length=120)
+    description = models.CharField(max_length=255, blank=True, default="")
     class Meta:
         db_table = "reward_suggestions"
+        ordering = ["track_id", "level_number", "position"]
 
 
 class CoupleReward(BaseModel):

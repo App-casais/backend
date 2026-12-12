@@ -184,11 +184,33 @@ def _reward_for(couple, reward_id):
     return reward
 
 
+def _suggestion_data(s):
+    return {"id": str(s.id), "code": s.code, "title": s.title, "description": s.description,
+            "track_id": s.track_id, "level_number": s.level_number}
+
+
 class SuggestionListView(APIView):
+    """Sugestões de prêmio do nível (trilha) ATIVO; `level_number` filtra a fase (4 sugestões por fase)."""
     @extend_schema(responses=OpenApiTypes.OBJECT, tags=TAGS)
     def get(self, request):
-        user_only(request)
-        return Response([{"id": str(s.id), "title": s.title} for s in RewardSuggestion.objects.order_by("title")])
+        user = user_only(request)
+        track_id = request.query_params.get("track_id")
+        if track_id is None:
+            try:
+                track_id = _active_track_id(couple_for(user))
+            except AppError:
+                track_id = None
+        if track_id is None:
+            return Response([])
+        if not str(track_id).isdigit():
+            raise AppError("validation_error", "Invalid track_id.", 400)
+        qs = RewardSuggestion.objects.filter(track_id=int(track_id))
+        level = request.query_params.get("level_number")
+        if level is not None:
+            if not level.isdigit():
+                raise AppError("validation_error", "Invalid level_number.", 400)
+            qs = qs.filter(level_number=int(level))
+        return Response([_suggestion_data(s) for s in qs.order_by("level_number", "position")])
 
 
 class RewardListView(APIView):
@@ -230,6 +252,9 @@ class RewardListView(APIView):
                 suggestion = None
             if not suggestion:
                 raise _not_found()
+            # a sugestão pronta tem que ser da fase pedida, no nível ativo
+            if suggestion.level_number != level or suggestion.track_id != _active_track_id(couple):
+                raise AppError("validation_error", "Suggestion does not belong to this phase.", 400)
             title = suggestion.title
         else:
             title = body.get("title")

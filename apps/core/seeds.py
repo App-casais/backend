@@ -10,13 +10,13 @@ from .models import Level, Ping, Question, QuestionVersion, RewardSuggestion, Tr
 from .security import hash_password
 
 QUESTION_BANK = Path(__file__).parent / "seed_data" / "banco_perguntas.json"
+REWARD_CATALOG = Path(__file__).parent / "seed_data" / "catalogo_premiacoes.json"
 PINGS = ["pong", "hello from seed"]
 TRACKS = [
     (1, "Descoberta", "Conversa leve para conhecer preferências."),
     (2, "Conexão", "Conversas sobre rotinas e afinidades."),
     (3, "Profundidade", "Conversas cuidadosas sobre expectativas."),
 ]
-REWARDS = ["Escolher um filme juntos", "Preparar uma bebida favorita", "Passeio em um lugar agradável", "Noite de jogo", "Cozinhar uma receita nova", "Tempo sem telas"]
 
 
 def seed_pings() -> int:
@@ -31,9 +31,23 @@ def seed_catalog_basics() -> int:
         for number in range(1, 11):
             _, was_created = Level.objects.get_or_create(track_id=track_id, number=number, defaults={"theme": f"Nível {number}"})
             created += was_created
-    for title in REWARDS:
-        _, was_created = RewardSuggestion.objects.get_or_create(title=title)
-        created += was_created
+    return created + seed_reward_catalog()
+
+
+def seed_reward_catalog(path=REWARD_CATALOG) -> int:
+    """Catálogo de prêmios: 3 níveis x 10 fases x 4 sugestões (JSON em seed_data/). Idempotente;
+    remove sugestões que saíram do catálogo (o prêmio do casal guarda só o título, nada aponta para elas)."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    created, codes = 0, []
+    for nivel in data["niveis"]:
+        for fase in nivel["fases"]:
+            for position, s in enumerate(fase["grupo_premiacao"]["sugestoes"], start=1):
+                codes.append(s["id"])
+                _, was_created = RewardSuggestion.objects.update_or_create(code=s["id"], defaults={
+                    "track_id": nivel["nivel"], "level_number": fase["fase"], "position": position,
+                    "title": s["titulo"], "description": s["descricao"]})
+                created += was_created
+    RewardSuggestion.objects.exclude(code__in=codes).delete()
     return created
 
 

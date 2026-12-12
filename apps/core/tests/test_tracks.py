@@ -158,9 +158,20 @@ class RewardTests(Base):
         return client.post(f"{API}/couples/me/rewards", {"level_number": 1, **body}, format="json")
 
     def test_suggestions(self):
+        self.assertEqual(RewardSuggestion.objects.count(), 120)
         r = self.ca.get(f"{API}/reward-suggestions").json()
-        self.assertEqual(len(r), 6)
-        self.assertEqual(set(r[0]), {"id", "title"})
+        self.assertEqual(len(r), 40)  # só do nível ativo (1): 10 fases x 4
+        self.assertEqual(set(r[0]), {"id", "code", "title", "description", "track_id", "level_number"})
+        r = self.ca.get(f"{API}/reward-suggestions?level_number=1").json()
+        self.assertEqual([s["code"] for s in r], ["M1-F01-P1", "M1-F01-P2", "M1-F01-P3", "M1-F01-P4"])
+        self.assertEqual((r[0]["title"], r[0]["description"]), ("Escolha do encontro", "Escolher o lugar ou formato do próximo programa a dois"))
+        # cada fase e cada nível têm sugestões diferentes
+        f2 = self.ca.get(f"{API}/reward-suggestions?level_number=2").json()
+        n3 = self.ca.get(f"{API}/reward-suggestions?track_id=3&level_number=1").json()
+        self.assertEqual([s["code"] for s in n3], ["M3-F01-P1", "M3-F01-P2", "M3-F01-P3", "M3-F01-P4"])
+        self.assertFalse({s["title"] for s in r} & {s["title"] for s in f2})
+        self.assertEqual(self.ca.get(f"{API}/reward-suggestions?level_number=x").status_code, 400)
+        self.assertEqual(self.cc.get(f"{API}/reward-suggestions").json(), [])  # casal sem nível ativo
 
     def test_propose_accept_remove(self):
         r = self.propose(self.ca, {"title": "  Jantar  "})
@@ -181,9 +192,13 @@ class RewardTests(Base):
         self.assertEqual(self.ca.delete(f"{API}/couples/me/rewards/{rid}").status_code, 404)
 
     def test_from_suggestion(self):
-        s = RewardSuggestion.objects.first()
+        s = RewardSuggestion.objects.get(code="M1-F01-P2")
         r = self.propose(self.ca, {"suggestion_id": str(s.id)})
         self.assertEqual((r.status_code, r.json()["title"]), (201, s.title))
+        # sugestão de outra fase ou de outro nível não vale para a fase 1 do nível 1
+        for code in ("M1-F02-P1", "M2-F01-P1"):
+            other = RewardSuggestion.objects.get(code=code)
+            self.assertEqual(self.propose(self.ca, {"suggestion_id": str(other.id)}).status_code, 400, code)
         self.assertEqual(self.propose(self.ca, {"suggestion_id": "00000000-0000-0000-0000-000000000000"}).status_code, 404)
         self.assertEqual(self.propose(self.ca, {"suggestion_id": "abc"}).status_code, 404)
 

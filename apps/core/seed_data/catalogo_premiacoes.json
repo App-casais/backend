@@ -1,0 +1,1094 @@
+{
+  "versao": "3.0",
+  "descricao": "Catálogo de premiações: 3 níveis, 10 fases em cada nível e 1 grupo com 4 sugestões por fase.",
+  "estrutura": {
+    "total_niveis": 3,
+    "fases_por_nivel": 10,
+    "rodadas_de_perguntas_por_fase": 2,
+    "grupos_de_premiacao_por_fase": 1,
+    "sugestoes_por_grupo": 4,
+    "total_fases": 30,
+    "total_grupos_premiacao": 30,
+    "total_sugestoes": 120
+  },
+  "regras": {
+    "premiacao_apos_vitoria": true,
+    "quatro_sugestoes_sao_apenas_referencias": true,
+    "premio_personalizado_permitido": true,
+    "premio_personalizado_tipo": "texto_livre",
+    "exibir_opcao_nao_quero_premio": false,
+    "premio_selecionado_exige_aceite_para_atividade_compartilhada": true,
+    "atividade_intima_nao_e_obrigatoria": true,
+    "mesmo_grupo_de_sugestoes_nas_duas_rodadas_da_fase": true
+  },
+  "niveis": [
+    {
+      "nivel": 1,
+      "nome": "Conexão Completa",
+      "fases": [
+        {
+          "fase": 1,
+          "tema": "O quanto você me conhece?",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F01-P1",
+                "titulo": "Escolha do encontro",
+                "descricao": "Escolher o lugar ou formato do próximo programa a dois"
+              },
+              {
+                "id": "M1-F01-P2",
+                "titulo": "Vale trilha sonora",
+                "descricao": "Montar a playlist do próximo momento juntos"
+              },
+              {
+                "id": "M1-F01-P3",
+                "titulo": "Sessão de cinema",
+                "descricao": "Escolher o filme e o lanche de uma noite em casa"
+              },
+              {
+                "id": "M1-F01-P4",
+                "titulo": "Bilhete surpresa",
+                "descricao": "Receber uma mensagem escrita com três coisas que o parceiro admira"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F01-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 2,
+          "tema": "Nossa conexão",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F02-P1",
+                "titulo": "Hora só nossa",
+                "descricao": "Escolher uma atividade sem celular por 30 minutos"
+              },
+              {
+                "id": "M1-F02-P2",
+                "titulo": "Café especial",
+                "descricao": "Escolher o cardápio de um café da manhã a dois"
+              },
+              {
+                "id": "M1-F02-P3",
+                "titulo": "Encontro com surpresa",
+                "descricao": "Escolher entre duas opções de passeio preparadas pelo parceiro"
+              },
+              {
+                "id": "M1-F02-P4",
+                "titulo": "Caixa de memórias",
+                "descricao": "Receber uma seleção de três lembranças favoritas do casal"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F02-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 3,
+          "tema": "A arte da sedução",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F03-P1",
+                "titulo": "Escolha do clima",
+                "descricao": "Selecionar música e iluminação para um jantar a dois"
+              },
+              {
+                "id": "M1-F03-P2",
+                "titulo": "Convite de flerte",
+                "descricao": "Escolher uma brincadeira leve de flerte já aceita por ambos"
+              },
+              {
+                "id": "M1-F03-P3",
+                "titulo": "Bilhete romântico",
+                "descricao": "Receber um bilhete com um convite para o próximo encontro"
+              },
+              {
+                "id": "M1-F03-P4",
+                "titulo": "Roteiro do encontro",
+                "descricao": "Definir se a próxima noite será romântica, divertida ou aventureira"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F03-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 4,
+          "tema": "O que não falamos",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F04-P1",
+                "titulo": "Pergunta especial",
+                "descricao": "Escolher uma pergunta extra para uma conversa tranquila"
+              },
+              {
+                "id": "M1-F04-P2",
+                "titulo": "Vale escuta",
+                "descricao": "Reservar 20 minutos de atenção exclusiva para conversar"
+              },
+              {
+                "id": "M1-F04-P3",
+                "titulo": "Caderno do casal",
+                "descricao": "Escolher um tema para registrar descobertas juntos"
+              },
+              {
+                "id": "M1-F04-P4",
+                "titulo": "Passeio para conversar",
+                "descricao": "Escolher um passeio leve para uma conversa sem interrupções"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F04-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 5,
+          "tema": "Nossa intimidade",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F05-P1",
+                "titulo": "Ambiente especial",
+                "descricao": "Escolher o clima de uma noite reservada a dois"
+              },
+              {
+                "id": "M1-F05-P2",
+                "titulo": "Vale aconchego",
+                "descricao": "Propor um momento de carinho sem expectativa sexual"
+              },
+              {
+                "id": "M1-F05-P3",
+                "titulo": "Massagem relaxante",
+                "descricao": "Convidar para uma massagem relaxante, se ambos quiserem"
+              },
+              {
+                "id": "M1-F05-P4",
+                "titulo": "Noite sem pressa",
+                "descricao": "Escolher um momento tranquilo para estar juntos"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F05-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 6,
+          "tema": "Desejos e iniciativas",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F06-P1",
+                "titulo": "Cartão iniciativa",
+                "descricao": "Escolher uma forma de convidar o outro para um encontro"
+              },
+              {
+                "id": "M1-F06-P2",
+                "titulo": "Desafio de elogios",
+                "descricao": "Receber três elogios sinceros escolhidos pelo parceiro"
+              },
+              {
+                "id": "M1-F06-P3",
+                "titulo": "Convite surpresa",
+                "descricao": "Escolher entre duas propostas de programa íntimo não obrigatório"
+              },
+              {
+                "id": "M1-F06-P4",
+                "titulo": "Mensagem de desejo",
+                "descricao": "Convidar o parceiro a escrever uma mensagem de admiração ou atração"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F06-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 7,
+          "tema": "Descobrindo vontades",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F07-P1",
+                "titulo": "Lista de descobertas",
+                "descricao": "Escolher uma preferência para o casal explorar em conversa"
+              },
+              {
+                "id": "M1-F07-P2",
+                "titulo": "Novo cenário",
+                "descricao": "Escolher um local privado para um encontro romântico"
+              },
+              {
+                "id": "M1-F07-P3",
+                "titulo": "Surpresa aprovada",
+                "descricao": "Selecionar uma surpresa entre opções aceitas antes do jogo"
+              },
+              {
+                "id": "M1-F07-P4",
+                "titulo": "Cartas de curiosidade",
+                "descricao": "Escolher uma carta extra sobre desejos ou preferências"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F07-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 8,
+          "tema": "Além da rotina",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F08-P1",
+                "titulo": "Experiência inédita",
+                "descricao": "Escolher uma atividade a dois que nunca fizeram"
+              },
+              {
+                "id": "M1-F08-P2",
+                "titulo": "Vale criatividade",
+                "descricao": "Definir um tema diferente para um encontro"
+              },
+              {
+                "id": "M1-F08-P3",
+                "titulo": "Desafio de conexão",
+                "descricao": "Escolher um pequeno desafio consensual para a semana"
+              },
+              {
+                "id": "M1-F08-P4",
+                "titulo": "Noite temática",
+                "descricao": "Definir o tema de uma noite especial em casa"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F08-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 9,
+          "tema": "Fantasias e limites",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F09-P1",
+                "titulo": "Carta de confiança",
+                "descricao": "Escolher uma pergunta sobre limites para conversar sem pressa"
+              },
+              {
+                "id": "M1-F09-P2",
+                "titulo": "Favorito e não favorito",
+                "descricao": "Criar juntos uma lista de coisas de que gostam e preferem evitar"
+              },
+              {
+                "id": "M1-F09-P3",
+                "titulo": "Meu ritmo",
+                "descricao": "Escolher um momento para explicar preferências sem pressão"
+              },
+              {
+                "id": "M1-F09-P4",
+                "titulo": "Experiência imaginada",
+                "descricao": "Inventar juntos uma fantasia fictícia, sem compromisso de realizá-la"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F09-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 10,
+          "tema": "Nossa conexão sem filtros",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M1-F10-P1",
+                "titulo": "Encontro de encerramento",
+                "descricao": "Escolher o programa especial para celebrar a jornada"
+              },
+              {
+                "id": "M1-F10-P2",
+                "titulo": "Carta de descoberta",
+                "descricao": "Receber uma carta com as três maiores descobertas do parceiro"
+              },
+              {
+                "id": "M1-F10-P3",
+                "titulo": "Cápsula do tempo",
+                "descricao": "Criar um registro privado do que aprenderam"
+              },
+              {
+                "id": "M1-F10-P4",
+                "titulo": "Próxima jornada",
+                "descricao": "Escolher juntos o tema de uma nova rodada de conexão"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N1-F10-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "nivel": 2,
+      "nome": "Entre Quatro Paredes",
+      "fases": [
+        {
+          "fase": 1,
+          "tema": "O que desperta meu desejo",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F01-P1",
+                "titulo": "Clima do encontro",
+                "descricao": "Escolher música, iluminação e ambiente de uma noite a dois"
+              },
+              {
+                "id": "M2-F01-P2",
+                "titulo": "Convite com intenção",
+                "descricao": "Escolher como quer receber um convite romântico ou sensual"
+              },
+              {
+                "id": "M2-F01-P3",
+                "titulo": "Playlist de desejo",
+                "descricao": "Montar uma playlist para o próximo encontro privado"
+              },
+              {
+                "id": "M2-F01-P4",
+                "titulo": "Noite reservada",
+                "descricao": "Escolher a data de um encontro a dois sem interrupções"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F01-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 2,
+          "tema": "A linguagem da nossa sedução",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F02-P1",
+                "titulo": "Bilhete provocante",
+                "descricao": "Receber um bilhete de flerte em tom previamente combinado"
+              },
+              {
+                "id": "M2-F02-P2",
+                "titulo": "Desafio do olhar",
+                "descricao": "Propor uma brincadeira de olhares e elogios, se ambos quiserem"
+              },
+              {
+                "id": "M2-F02-P3",
+                "titulo": "Mensagem misteriosa",
+                "descricao": "Escolher o tema de uma mensagem sugestiva"
+              },
+              {
+                "id": "M2-F02-P4",
+                "titulo": "Roteiro de sedução",
+                "descricao": "Escolher entre dois estilos de encontro: romântico ou provocante"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F02-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 3,
+          "tema": "Iniciativa e provocação",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F03-P1",
+                "titulo": "Iniciativa do encontro",
+                "descricao": "Escolher quem prepara o próximo convite a dois"
+              },
+              {
+                "id": "M2-F03-P2",
+                "titulo": "Vale planejamento",
+                "descricao": "Ter a próxima noite organizada pelo parceiro com preferências combinadas"
+              },
+              {
+                "id": "M2-F03-P3",
+                "titulo": "Inversão criativa",
+                "descricao": "Escolher quem inventa uma brincadeira de flerte"
+              },
+              {
+                "id": "M2-F03-P4",
+                "titulo": "Surpresa com limites",
+                "descricao": "Escolher uma surpresa de uma lista aprovada pelos dois"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F03-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 4,
+          "tema": "Nossas preferências íntimas",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F04-P1",
+                "titulo": "Noite sensorial",
+                "descricao": "Escolher música, aroma ou iluminação para um encontro privado"
+              },
+              {
+                "id": "M2-F04-P2",
+                "titulo": "Massagem por convite",
+                "descricao": "Propor massagem relaxante ou sensual, somente se ambos desejarem"
+              },
+              {
+                "id": "M2-F04-P3",
+                "titulo": "Cardápio de carinho",
+                "descricao": "Escolher um gesto de afeto previamente aceito"
+              },
+              {
+                "id": "M2-F04-P4",
+                "titulo": "Tempo sem pressa",
+                "descricao": "Escolher uma ocasião com mais tempo para proximidade"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F04-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 5,
+          "tema": "O que eu gostaria de experimentar",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F05-P1",
+                "titulo": "Novidade a dois",
+                "descricao": "Escolher uma atividade íntima não obrigatória de uma lista pré-aprovada"
+              },
+              {
+                "id": "M2-F05-P2",
+                "titulo": "Pesquisa de curiosidades",
+                "descricao": "Selecionar uma novidade para conhecer juntos, sem obrigação de testar"
+              },
+              {
+                "id": "M2-F05-P3",
+                "titulo": "Tema da experiência",
+                "descricao": "Escolher um tema para uma noite especial com limites combinados"
+              },
+              {
+                "id": "M2-F05-P4",
+                "titulo": "Loja de descobertas",
+                "descricao": "Explorar juntos, de forma privada, opções de acessórios íntimos"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F05-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 6,
+          "tema": "Desejos que ainda não compartilhei",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F06-P1",
+                "titulo": "Carta do desejo",
+                "descricao": "Escolher uma pergunta profunda para o parceiro responder se quiser"
+              },
+              {
+                "id": "M2-F06-P2",
+                "titulo": "Convite confidencial",
+                "descricao": "Receber uma mensagem privada sobre um desejo que o parceiro queira compartilhar"
+              },
+              {
+                "id": "M2-F06-P3",
+                "titulo": "Sem julgamento",
+                "descricao": "Escolher um tema íntimo para uma conversa respeitosa"
+              },
+              {
+                "id": "M2-F06-P4",
+                "titulo": "Preferências em comum",
+                "descricao": "Montar juntos uma lista de desejos compartilhados"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F06-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 7,
+          "tema": "Novas experiências a dois",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F07-P1",
+                "titulo": "Noite temática",
+                "descricao": "Escolher entre dois temas consensuais para uma noite especial"
+              },
+              {
+                "id": "M2-F07-P2",
+                "titulo": "Jogo de sedução",
+                "descricao": "Selecionar uma brincadeira privada já aprovada pelos dois"
+              },
+              {
+                "id": "M2-F07-P3",
+                "titulo": "Experiência sensorial",
+                "descricao": "Propor um momento de música, carícias ou massagem se ambos aceitarem"
+              },
+              {
+                "id": "M2-F07-P4",
+                "titulo": "Cartas do casal",
+                "descricao": "Escolher um jogo adulto de perguntas para o próximo encontro"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F07-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 8,
+          "tema": "Fantasias e curiosidades",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F08-P1",
+                "titulo": "Cenário imaginário",
+                "descricao": "Escolher um cenário fictício para uma conversa sobre fantasias"
+              },
+              {
+                "id": "M2-F08-P2",
+                "titulo": "Roteiro hipotético",
+                "descricao": "Criar juntos uma fantasia que não precisa ser realizada"
+              },
+              {
+                "id": "M2-F08-P3",
+                "titulo": "Papel da imaginação",
+                "descricao": "Escolher um tema de roleplay apenas para conversar"
+              },
+              {
+                "id": "M2-F08-P4",
+                "titulo": "Menu de curiosidades",
+                "descricao": "Selecionar uma fantasia da lista “talvez” para discutir"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F08-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 9,
+          "tema": "Até onde vai nossa ousadia?",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F09-P1",
+                "titulo": "Carta de limites",
+                "descricao": "Escolher um assunto para mapear “sim, talvez e não”"
+              },
+              {
+                "id": "M2-F09-P2",
+                "titulo": "Prêmio da liberdade",
+                "descricao": "Definir juntos um sinal simples para pausar ou encerrar brincadeiras"
+              },
+              {
+                "id": "M2-F09-P3",
+                "titulo": "Acordo confortável",
+                "descricao": "Escolher um limite importante para deixar registrado"
+              },
+              {
+                "id": "M2-F09-P4",
+                "titulo": "Escolha sem pressão",
+                "descricao": "Selecionar somente opções em que os dois demonstrem interesse"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F09-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 10,
+          "tema": "Sem vergonha de conversar",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M2-F10-P1",
+                "titulo": "Noite de celebração",
+                "descricao": "Escolher uma experiência romântica para comemorar a jornada"
+              },
+              {
+                "id": "M2-F10-P2",
+                "titulo": "Mensagem de agradecimento",
+                "descricao": "Receber uma mensagem sobre o que o parceiro aprendeu"
+              },
+              {
+                "id": "M2-F10-P3",
+                "titulo": "Próximo ciclo",
+                "descricao": "Escolher a próxima trilha ou rodada a ser jogada"
+              },
+              {
+                "id": "M2-F10-P4",
+                "titulo": "Caixa de descobertas",
+                "descricao": "Criar juntos uma lista privada de desejos, limites e curiosidades"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N2-F10-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "nivel": 3,
+      "nome": "Sem Filtros",
+      "fases": [
+        {
+          "fase": 1,
+          "tema": "Nossa ousadia começa aqui",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F01-P1",
+                "titulo": "Menu de preferências",
+                "descricao": "Escolher uma categoria de desejo sexual para conversarem: oral, carícias, posições ou brinquedos"
+              },
+              {
+                "id": "M3-F01-P2",
+                "titulo": "Clima adulto",
+                "descricao": "Escolher música e ambiente para um encontro privado, sem compromisso sexual"
+              },
+              {
+                "id": "M3-F01-P3",
+                "titulo": "Carta de curiosidade",
+                "descricao": "Selecionar uma pergunta extra sobre prazer e preferências"
+              },
+              {
+                "id": "M3-F01-P4",
+                "titulo": "Convite para brincar",
+                "descricao": "Propor um jogo de sedução previamente aceito pelos dois"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F01-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 2,
+          "tema": "Desejos pouco conhecidos",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F02-P1",
+                "titulo": "Caixa de desejos",
+                "descricao": "Escolher um desejo ainda não comentado para conversar, se houver vontade"
+              },
+              {
+                "id": "M3-F02-P2",
+                "titulo": "Jogo do “e se?”",
+                "descricao": "Selecionar uma hipótese ousada para conversar sem obrigação de realizar"
+              },
+              {
+                "id": "M3-F02-P3",
+                "titulo": "Mensagem confidencial",
+                "descricao": "Convidar a trocar uma mensagem adulta sem fotos nem vídeos"
+              },
+              {
+                "id": "M3-F02-P4",
+                "titulo": "Mapa de vontades",
+                "descricao": "Criar juntos três cartões: quero conversar, talvez e não quero"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F02-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 3,
+          "tema": "Fantasias e imaginação",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F03-P1",
+                "titulo": "Tema da fantasia",
+                "descricao": "Escolher entre roleplay, troca de iniciativa ou cenário fictício para uma conversa"
+              },
+              {
+                "id": "M3-F03-P2",
+                "titulo": "Roteiro a dois",
+                "descricao": "Criar juntos a sinopse de uma fantasia hipotética"
+              },
+              {
+                "id": "M3-F03-P3",
+                "titulo": "Personagens imaginários",
+                "descricao": "Escolher o gênero de uma brincadeira de personagens consensual"
+              },
+              {
+                "id": "M3-F03-P4",
+                "titulo": "Fantasia no papel",
+                "descricao": "Trocar descrições breves de um cenário imaginário, sem compromisso de prática"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F03-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 4,
+          "tema": "Sedução fora da rotina",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F04-P1",
+                "titulo": "Desafio de provocação",
+                "descricao": "Escolher um estilo de flerte adulto previamente aprovado"
+              },
+              {
+                "id": "M3-F04-P2",
+                "titulo": "Palavras combinadas",
+                "descricao": "Escolher o tom de um dirty talk hipotético, sem obrigação de usá-lo"
+              },
+              {
+                "id": "M3-F04-P3",
+                "titulo": "Sexting seguro",
+                "descricao": "Propor uma troca de mensagens sugestivas, sem imagens íntimas"
+              },
+              {
+                "id": "M3-F04-P4",
+                "titulo": "Noite de antecipação",
+                "descricao": "Escolher uma brincadeira de expectativa dentro de limites combinados"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F04-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 5,
+          "tema": "O que desperta nossa curiosidade",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F05-P1",
+                "titulo": "Pesquisa de brinquedos",
+                "descricao": "Escolher uma categoria de brinquedo íntimo para conhecer juntos"
+              },
+              {
+                "id": "M3-F05-P2",
+                "titulo": "Lista de curiosidades",
+                "descricao": "Selecionar uma prática sexual para conversar sobre interesse e cuidados"
+              },
+              {
+                "id": "M3-F05-P3",
+                "titulo": "Menu de descobertas",
+                "descricao": "Escolher entre acessórios, posições ou estimulação para explorar em conversa"
+              },
+              {
+                "id": "M3-F05-P4",
+                "titulo": "Painel de consentimento",
+                "descricao": "Montar uma lista de novidades com “sim, talvez e não”"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F05-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 6,
+          "tema": "Explorando possibilidades",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F06-P1",
+                "titulo": "Poder no imaginário",
+                "descricao": "Escolher uma dinâmica de dominação/submissão para discutir de forma hipotética"
+              },
+              {
+                "id": "M3-F06-P2",
+                "titulo": "Limites primeiro",
+                "descricao": "Definir juntos palavras de pausa, limites e cuidados antes de qualquer brincadeira"
+              },
+              {
+                "id": "M3-F06-P3",
+                "titulo": "Cenário de roleplay",
+                "descricao": "Criar um roteiro consensual de personagens com regras claras"
+              },
+              {
+                "id": "M3-F06-P4",
+                "titulo": "Experiência leve",
+                "descricao": "Selecionar uma proposta de intensidade baixa pré-aprovada, com liberdade de interromper"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F06-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 7,
+          "tema": "Surpresas e novas experiências",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F07-P1",
+                "titulo": "Fantasia de terceiros no papel",
+                "descricao": "Escolher uma hipótese sobre ménage ou swing apenas para conversar"
+              },
+              {
+                "id": "M3-F07-P2",
+                "titulo": "Círculo de confiança",
+                "descricao": "Mapear a diferença entre fantasia e desejo real de envolver outras pessoas"
+              },
+              {
+                "id": "M3-F07-P3",
+                "titulo": "Cenário imaginário privado",
+                "descricao": "Escolher uma fantasia envolvendo outras pessoas para discutir sem convite real"
+              },
+              {
+                "id": "M3-F07-P4",
+                "titulo": "Acordo de exclusividade",
+                "descricao": "Conversar sobre o que cada um considera exclusivo, inegociável ou hipotético"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F07-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 8,
+          "tema": "Fantasias, limites e acordos",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F08-P1",
+                "titulo": "Contrato divertido",
+                "descricao": "Montar uma lista privada de acordos sobre fantasias e limites"
+              },
+              {
+                "id": "M3-F08-P2",
+                "titulo": "Cartas sim-talvez-não",
+                "descricao": "Escolher três temas para classificar individualmente, sem julgamento"
+              },
+              {
+                "id": "M3-F08-P3",
+                "titulo": "Vale veto",
+                "descricao": "Escolher uma regra de segurança que vale em qualquer brincadeira"
+              },
+              {
+                "id": "M3-F08-P4",
+                "titulo": "Revisão de acordos",
+                "descricao": "Atualizar juntos preferências e limites que possam ter mudado"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F08-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 9,
+          "tema": "Aquilo que ainda não conversamos",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F09-P1",
+                "titulo": "Fetiche em foco",
+                "descricao": "Escolher uma categoria de fetiche — como podolatria ou pegging — para discutir, sem compromisso"
+              },
+              {
+                "id": "M3-F09-P2",
+                "titulo": "Pergunta sem tabu",
+                "descricao": "Escolher uma questão sobre fantasias pouco comuns para ambos responderem se desejarem"
+              },
+              {
+                "id": "M3-F09-P3",
+                "titulo": "Explorar significados",
+                "descricao": "Conversar sobre o que torna uma fantasia interessante ou desconfortável"
+              },
+              {
+                "id": "M3-F09-P4",
+                "titulo": "Caixa sem julgamento",
+                "descricao": "Escrever anonimamente entre si uma curiosidade, com opção de não revelar"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F09-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        },
+        {
+          "fase": 10,
+          "tema": "Nossa intimidade sem filtros",
+          "rodadas_de_perguntas": 2,
+          "grupo_premiacao": {
+            "sugestoes": [
+              {
+                "id": "M3-F10-P1",
+                "titulo": "Noite de celebração adulta",
+                "descricao": "Escolher um programa privado com clima sensual e opções aceitas pelos dois"
+              },
+              {
+                "id": "M3-F10-P2",
+                "titulo": "Carta de descobertas",
+                "descricao": "Receber uma mensagem sobre três aprendizados da jornada sem cobranças"
+              },
+              {
+                "id": "M3-F10-P3",
+                "titulo": "Próximo tema ousado",
+                "descricao": "Escolher uma categoria para o próximo ciclo sem repetir perguntas"
+              },
+              {
+                "id": "M3-F10-P4",
+                "titulo": "Ritual de conversa",
+                "descricao": "Criar um encontro mensal para revisar desejos, fantasias e limites"
+              }
+            ],
+            "alternativa_livre": {
+              "id": "N3-F10-PERSONALIZADO",
+              "titulo": "Criar meu próprio prêmio",
+              "tipo": "texto_livre",
+              "placeholder": "Descreva o prêmio que você gostaria de propor..."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
